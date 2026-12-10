@@ -7,8 +7,6 @@ import { hashPassword } from "@/lib/auth";
 import { sendVerificationOTPEmail } from "@/lib/mail";
 import { User } from "@/models/User";
 import { Business } from "@/models/Business";
-import { Subscription } from "@/models/Subscription";
-import { SubscriptionPlan } from "@/models/SubscriptionPlan";
 import { Token } from "@/models/Token";
 
 const registerSchema = z.object({
@@ -20,8 +18,6 @@ const registerSchema = z.object({
   address: z.string().min(2),
   businessType: z.string().min(2),
   panVatNumber: z.string().optional(),
-  planCode: z.enum(["BASIC", "STANDARD", "PREMIUM"]).optional(),
-  billingCycle: z.enum(["MONTHLY", "YEARLY"]).optional(),
 });
 
 function generateOtp(): string {
@@ -89,22 +85,6 @@ export async function POST(req: NextRequest) {
 
     user.businessId = business._id;
     await user.save();
-
-    const planCode = data.planCode || "BASIC";
-    const billingCycle = data.billingCycle || "MONTHLY";
-    const plan = await SubscriptionPlan.findOne({ code: planCode });
-    const amount =
-      billingCycle === "YEARLY"
-        ? (plan?.monthlyPrice ? plan.monthlyPrice * 10 : plan?.yearlyPrice || 4990)
-        : plan?.monthlyPrice || 499;
-
-    await Subscription.create({
-      businessId: business._id,
-      planCode,
-      billingCycle,
-      status: "PENDING",
-      amount,
-    });
 
     const otp = generateOtp();
     await Token.create({

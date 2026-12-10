@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
+import { useLanguage } from "@/components/language-provider";
 
 interface CategoryItem {
   _id: string;
@@ -16,6 +17,7 @@ interface CategoryItem {
 }
 
 export default function CategoriesPage() {
+  const { t } = useLanguage();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -97,16 +99,16 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">Categories</h1>
-        <p className="text-sm text-slate-500">
-          Organize your products into categories
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("categories")}</h1>
+        <p className="text-sm text-[#71717A]">
+          {t("categoriesSub")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Add Category</CardTitle>
+            <CardTitle className="text-base">{t("addCategory")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleAdd} className="space-y-4">
@@ -116,7 +118,7 @@ export default function CategoriesPage() {
                 </p>
               )}
               <div>
-                <label className="text-xs font-medium text-slate-700">
+                <label className="text-xs font-medium text-gray-700">
                   Category Name
                 </label>
                 <Input
@@ -127,7 +129,7 @@ export default function CategoriesPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700">
+                <label className="text-xs font-medium text-gray-700">
                   Description
                 </label>
                 <Input
@@ -152,11 +154,11 @@ export default function CategoriesPage() {
             {categories.map((cat) => (
               <div
                 key={cat._id}
-                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50/60 px-4 py-3"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-medium text-slate-900 text-sm">
+                    <p className="font-medium text-[#1A1A1A] text-sm">
                       {cat.name}
                     </p>
                     <Badge variant="default">
@@ -165,7 +167,7 @@ export default function CategoriesPage() {
                     </Badge>
                   </div>
                   {cat.description && (
-                    <p className="text-xs text-slate-500">{cat.description}</p>
+                    <p className="text-xs text-[#71717A]">{cat.description}</p>
                   )}
                 </div>
                 <button
@@ -178,7 +180,7 @@ export default function CategoriesPage() {
               </div>
             ))}
             {categories.length === 0 && (
-              <p className="text-sm text-slate-400 py-8 text-center">
+              <p className="text-sm text-gray-400 py-8 text-center">
                 No categories created yet.
               </p>
             )}

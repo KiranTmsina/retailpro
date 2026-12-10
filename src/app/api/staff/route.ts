@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireShopAuth, isShopOwnerRole } from "@/lib/tenant";
+import {
+  checkUserLimit,
+  isShopOwnerRole,
+  requireShopAuth,
+} from "@/lib/tenant";
 import { connectDB } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { User } from "@/models/User";
@@ -36,6 +40,14 @@ export async function POST(req: NextRequest) {
   if (!isShopOwnerRole(ctx.session.role)) {
     return NextResponse.json(
       { error: "Only Shop Owners can add staff members" },
+      { status: 403 }
+    );
+  }
+
+  const userLimit = await checkUserLimit(ctx.businessId);
+  if (!userLimit.allowed) {
+    return NextResponse.json(
+      { error: userLimit.message, upgradeRequired: true },
       { status: 403 }
     );
   }

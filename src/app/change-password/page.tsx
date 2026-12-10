@@ -45,28 +45,28 @@ export default function ForceChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+    <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-8 shadow-lg">
         <div className="flex items-center gap-2 mb-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172554] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF4B26] text-white">
             <Store className="h-5 w-5" />
           </div>
-          <span className="text-xl font-bold text-[#172554]">
-            Retail<span className="text-[#2563EB]">Pro</span>
+          <span className="text-xl font-bold text-[#1A1A1A]">
+            Retail<span className="text-[#FF4B26]">Pro</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[#2563EB] mb-2">
+        <div className="flex items-center gap-2 text-[#FF4B26] mb-2">
           <KeyRound className="h-5 w-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Action Required
           </span>
         </div>
 
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
           Create a New Password
         </h1>
-        <p className="text-sm text-slate-500 mt-1 mb-6">
+        <p className="text-sm text-[#71717A] mt-1 mb-6">
           You signed in with a temporary password. Please set your personal
           password to continue.
         </p>
@@ -79,7 +79,7 @@ export default function ForceChangePasswordPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
               New Password
             </label>
             <Input
@@ -92,7 +92,7 @@ export default function ForceChangePasswordPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
               Confirm Password
             </label>
             <Input

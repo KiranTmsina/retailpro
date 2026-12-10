@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { formatNPR } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function AdminPlansPage() {
+  const { t, td } = useTranslation();
   const [plans, setPlans] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
   const [form, setForm] = useState({
@@ -23,7 +25,7 @@ export default function AdminPlansPage() {
   const [error, setError] = useState("");
 
   const loadPlans = async () => {
-    const res = await fetch("/api/admin/overview");
+    const res = await fetch("/api/admin/overview", { cache: "no-store" });
     const d = await res.json();
     setPlans(d.plans || []);
   };
@@ -74,11 +76,11 @@ export default function AdminPlansPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">
-          Subscription Plans
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("subscriptionPlans")}
         </h1>
-        <p className="text-sm text-slate-500">
-          Edit monthly and yearly pricing or plan limits across the platform
+        <p className="text-sm text-[#71717A]">
+          {t("subscriptionPlansSub")}
         </p>
       </div>
 
@@ -88,9 +90,10 @@ export default function AdminPlansPage() {
             <div>
               <CardHeader className="flex flex-row items-start justify-between gap-2">
                 <div>
-                  <CardTitle>{p.name}</CardTitle>
-                  <p className="text-xl font-bold text-[#2563EB] mt-1">
-                    {formatNPR(p.monthlyPrice)}/mo
+                  <CardTitle>{td(p.name)}</CardTitle>
+                  <p className="text-xl font-bold text-[#FF4B26] mt-1">
+                    {formatNPR(p.monthlyPrice)}
+                    {t("perMonthShort")}
                   </p>
                 </div>
                 <Button
@@ -100,16 +103,22 @@ export default function AdminPlansPage() {
                   className="gap-1.5"
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                  Edit
+                  {t("edit")}
                 </Button>
               </CardHeader>
-              <CardContent className="text-sm text-slate-600 space-y-1">
-                <p>Yearly: {formatNPR(p.yearlyPrice)}</p>
-                <p>Max Stores: {p.maxStores}</p>
-                <p>Max Users: {p.maxUsers}</p>
+              <CardContent className="text-sm text-[#71717A] space-y-1">
                 <p>
-                  Max Products:{" "}
-                  {p.maxProducts === -1 ? "Unlimited" : p.maxProducts}
+                  {t("yearlyLabel")} {formatNPR(p.yearlyPrice)}
+                </p>
+                <p>
+                  {t("maxStoresLabel")} {p.maxStores}
+                </p>
+                <p>
+                  {t("maxUsersLabel")} {p.maxUsers}
+                </p>
+                <p>
+                  {t("maxProductsLabel")}{" "}
+                  {p.maxProducts === -1 ? t("unlimited") : p.maxProducts}
                 </p>
               </CardContent>
             </div>
@@ -120,7 +129,7 @@ export default function AdminPlansPage() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={`Edit ${editing?.code || ""} Plan`}
+        title={`${t("editPlan")} — ${editing?.code ? td(editing.code) : ""}`}
       >
         <form onSubmit={handleSave} className="space-y-4">
           {error && (
@@ -129,8 +138,8 @@ export default function AdminPlansPage() {
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
-              Plan Name
+            <label className="text-xs font-medium text-gray-700 block mb-1">
+              {t("planName")}
             </label>
             <Input
               required
@@ -140,8 +149,8 @@ export default function AdminPlansPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
-                Monthly Price (NPR)
+              <label className="text-xs font-medium text-gray-700 block mb-1">
+                {t("monthlyPriceNpr")}
               </label>
               <Input
                 type="number"
@@ -154,8 +163,8 @@ export default function AdminPlansPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
-                Yearly Price (NPR)
+              <label className="text-xs font-medium text-gray-700 block mb-1">
+                {t("yearlyPriceNpr")}
               </label>
               <Input
                 type="number"
@@ -170,8 +179,8 @@ export default function AdminPlansPage() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
-                Max Stores
+              <label className="text-xs font-medium text-gray-700 block mb-1">
+                {t("maxStores")}
               </label>
               <Input
                 type="number"
@@ -184,8 +193,8 @@ export default function AdminPlansPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
-                Max Users
+              <label className="text-xs font-medium text-gray-700 block mb-1">
+                {t("maxUsers")}
               </label>
               <Input
                 type="number"
@@ -198,8 +207,8 @@ export default function AdminPlansPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
-                Max Products (-1 = Unlimited)
+              <label className="text-xs font-medium text-gray-700 block mb-1">
+                {t("maxProductsUnlimited")}
               </label>
               <Input
                 type="number"
@@ -218,10 +227,10 @@ export default function AdminPlansPage() {
               variant="outline"
               onClick={() => setEditing(null)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? t("saving") : t("saveChanges")}
             </Button>
           </div>
         </form>

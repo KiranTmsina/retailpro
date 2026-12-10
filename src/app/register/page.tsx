@@ -1,20 +1,15 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { Store, Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "@/components/theme-provider";
+import { LanguageToggle, useLanguage } from "@/components/language-provider";
 
 function RegisterForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const defaultPlan =
-    (searchParams.get("plan") as "BASIC" | "STANDARD" | "PREMIUM") || "BASIC";
-  const defaultCycle =
-    (searchParams.get("cycle")?.toUpperCase() as "MONTHLY" | "YEARLY") ||
-    "MONTHLY";
+  const { t } = useLanguage();
 
   const [form, setForm] = useState({
     ownerName: "",
@@ -25,30 +20,12 @@ function RegisterForm() {
     address: "",
     businessType: "General Retail",
     panVatNumber: "",
-    planCode: defaultPlan,
-    billingCycle: defaultCycle,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState<"register" | "otp">("register");
   const [otp, setOtp] = useState("");
   const [resendMsg, setResendMsg] = useState("");
-  const [plans, setPlans] = useState<
-    Array<{ code: string; name: string; monthlyPrice: number }>
-  >([
-    { code: "BASIC", name: "Basic", monthlyPrice: 499 },
-    { code: "STANDARD", name: "Standard", monthlyPrice: 999 },
-    { code: "PREMIUM", name: "Premium", monthlyPrice: 1999 },
-  ]);
-
-  useEffect(() => {
-    fetch("/api/plans")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.plans?.length) setPlans(data.plans);
-      })
-      .catch(() => {});
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,35 +98,39 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-10 px-4 flex items-center justify-center">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 shadow-lg">
+    <div className="min-h-screen bg-[#F7F7F8] py-10 px-4 flex items-center justify-center">
+      <div className="w-full max-w-2xl rounded-2xl border border-[#E5E7EB] bg-white p-8 sm:p-10 shadow-lg">
         <div className="flex items-center justify-between mb-6">
           <Link href="/" className="inline-flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172554] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF4B26] text-white">
               <Store className="h-5 w-5" />
             </div>
-            <span className="text-xl font-bold text-[#172554]">
-              Retail<span className="text-[#2563EB]">Pro</span>
+            <span className="text-xl font-bold text-[#1A1A1A]">
+              Retail<span className="text-[#FF4B26]">Pro</span>
             </span>
           </Link>
-          <Link
-            href="/login"
-            className="text-sm font-medium text-[#2563EB] hover:underline"
-          >
-            Already have an account?
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-[#FF4B26] hover:underline"
+            >
+              {t("alreadyHaveAccount")}
+            </Link>
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </div>
 
         {step === "otp" ? (
           <div className="space-y-5 max-w-md mx-auto py-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#FF4B26]">
               <MailCheck className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-[#1A1A1A]">
                 Verify Your Email
               </h1>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-[#71717A] mt-1">
                 We sent a 6-digit OTP to <strong>{form.email}</strong>. Enter it
                 below to activate your business account.
               </p>
@@ -168,7 +149,7 @@ function RegisterForm() {
 
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
                   6-Digit OTP
                 </label>
                 <Input
@@ -195,7 +176,7 @@ function RegisterForm() {
                 size="lg"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                Verify &amp; Continue
+                {t("verifyAndContinue")}
               </Button>
             </form>
 
@@ -203,7 +184,7 @@ function RegisterForm() {
               <button
                 type="button"
                 onClick={handleResend}
-                className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#FF4B26] hover:underline cursor-pointer"
               >
                 Didn&apos;t receive the OTP? Resend OTP
               </button>
@@ -211,11 +192,11 @@ function RegisterForm() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Register Your Business
+            <h1 className="text-2xl font-bold text-[#1A1A1A]">
+              {t("registerYourBusiness")}
             </h1>
-            <p className="text-sm text-slate-500 mt-1 mb-6">
-              Create your isolated RetailPro workspace in minutes.
+            <p className="text-sm text-[#71717A] mt-1 mb-6">
+              {t("registerSub")}
             </p>
 
             {error && (
@@ -227,8 +208,8 @@ function RegisterForm() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Owner Full Name
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("ownerFullName")}
                   </label>
                   <Input
                     required
@@ -240,7 +221,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Business Name
                   </label>
                   <Input
@@ -256,7 +237,7 @@ function RegisterForm() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Email Address
                   </label>
                   <Input
@@ -270,7 +251,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Password
                   </label>
                   <Input
@@ -288,7 +269,7 @@ function RegisterForm() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Phone Number
                   </label>
                   <Input
@@ -301,7 +282,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Business Type
                   </label>
                   <select
@@ -309,7 +290,7 @@ function RegisterForm() {
                     onChange={(e) =>
                       setForm({ ...form, businessType: e.target.value })
                     }
-                    className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B26]"
                   >
                     <option value="General Retail">General Retail</option>
                     <option value="Grocery & Mart">Grocery &amp; Mart</option>
@@ -325,7 +306,7 @@ function RegisterForm() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Address
                   </label>
                   <Input
@@ -338,7 +319,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     PAN / VAT Number (Optional)
                   </label>
                   <Input
@@ -351,51 +332,6 @@ function RegisterForm() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Subscription Plan
-                  </label>
-                  <select
-                    value={form.planCode}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        planCode: e.target.value as
-                          | "BASIC"
-                          | "STANDARD"
-                          | "PREMIUM",
-                      })
-                    }
-                    className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                  >
-                    {plans.map((p) => (
-                      <option key={p.code} value={p.code}>
-                        {p.name} (NPR {p.monthlyPrice.toLocaleString()}/mo)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Billing Cycle
-                  </label>
-                  <select
-                    value={form.billingCycle}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        billingCycle: e.target.value as "MONTHLY" | "YEARLY",
-                      })
-                    }
-                    className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                  >
-                    <option value="MONTHLY">Monthly</option>
-                    <option value="YEARLY">Yearly (2 Months Free)</option>
-                  </select>
-                </div>
-              </div>
-
               <Button
                 type="submit"
                 disabled={loading}
@@ -403,7 +339,7 @@ function RegisterForm() {
                 size="lg"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                Create Business Account
+                {t("createBusinessAccount")}
               </Button>
             </form>
           </>
@@ -415,7 +351,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F7F7F8]" />}>
       <RegisterForm />
     </Suspense>
   );

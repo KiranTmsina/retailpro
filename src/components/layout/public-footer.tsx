@@ -4,19 +4,19 @@ import { Store, Mail, Phone, MapPin } from "lucide-react";
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-[#172554] text-slate-300">
+    <footer className="border-t border-[#E5E7EB] bg-[#1A1A1A] text-gray-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF4B26] text-white">
                 <Store className="h-5 w-5" />
               </div>
               <span className="text-xl font-bold tracking-tight text-white">
                 RetailPro
               </span>
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="text-sm text-gray-400 leading-relaxed">
               Modern multi-tenant retail management, POS billing, and inventory
               platform built for growing retail businesses in Nepal.
             </p>
@@ -77,26 +77,25 @@ export function PublicFooter() {
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
               Contact
             </h3>
-            <ul className="space-y-2.5 text-sm text-slate-400">
+            <ul className="space-y-2.5 text-sm text-gray-400">
               <li className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#2563EB] shrink-0" />
+                <MapPin className="h-4 w-4 text-[#FF4B26] shrink-0" />
                 <span>Kathmandu, Nepal</span>
               </li>
               <li className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[#2563EB] shrink-0" />
+                <Phone className="h-4 w-4 text-[#FF4B26] shrink-0" />
                 <span>+977 9800000000</span>
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#2563EB] shrink-0" />
-                <span>support@retailpro.com.np</span>
+                <Mail className="h-4 w-4 text-[#FF4B26] shrink-0" />
+                <span>retailpro.noreply@gmail.com</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-10 border-t border-gray-800 pt-6 flex items-center justify-center text-xs text-gray-400">
           <p>&copy; 2026 RetailPro. All rights reserved.</p>
-          <p>TU BCA 6th Semester Final Year Project</p>
         </div>
       </div>
     </footer>

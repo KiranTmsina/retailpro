@@ -15,8 +15,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDate } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 function SubscriptionContent() {
+  const { t, td, lang } = useTranslation();
   const searchParams = useSearchParams();
   const paymentStatus = searchParams.get("payment");
 
@@ -29,7 +31,7 @@ function SubscriptionContent() {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/subscriptions")
+    fetch("/api/subscriptions", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         setPlans(data.plans || []);
@@ -70,46 +72,46 @@ function SubscriptionContent() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">
-            Subscription &amp; eSewa Billing
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("subscription.title")}
           </h1>
-          <p className="text-sm text-slate-500">
-            Manage your RetailPro plan and view eSewa payment history
+          <p className="text-sm text-[#71717A]">
+            {t("subscription.subtitle")}
           </p>
         </div>
 
-        <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
+        <div className="inline-flex rounded-full bg-gray-100 p-1 border border-[#E5E7EB]">
           <button
             onClick={() => setBillingCycle("MONTHLY")}
             className={`px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
               billingCycle === "MONTHLY"
-                ? "bg-white text-[#172554] shadow-xs"
-                : "text-slate-600"
+                ? "bg-white text-[#1A1A1A] shadow-xs"
+                : "text-[#71717A]"
             }`}
           >
-            Monthly
+            {t("subscription.monthly")}
           </button>
           <button
             onClick={() => setBillingCycle("YEARLY")}
             className={`px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
               billingCycle === "YEARLY"
-                ? "bg-white text-[#172554] shadow-xs"
-                : "text-slate-600"
+                ? "bg-white text-[#1A1A1A] shadow-xs"
+                : "text-[#71717A]"
             }`}
           >
-            Yearly (12 + 2 Months Free)
+            {t("subscription.yearlyPromo")}
           </button>
         </div>
       </div>
 
       {paymentStatus === "success" && (
         <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-[#16A34A] font-medium">
-          eSewa payment verified! Your subscription is now Active.
+          {t("subscription.paymentSuccess")}
         </div>
       )}
       {paymentStatus === "failed" && (
         <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-[#DC2626] font-medium">
-          Payment was cancelled or could not be verified. Please try again.
+          {t("subscription.paymentFailed")}
         </div>
       )}
 
@@ -117,39 +119,41 @@ function SubscriptionContent() {
         <Card>
           <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-slate-500 uppercase">
-                Current Subscription
+              <p className="text-xs font-medium text-[#71717A] uppercase">
+                {t("subscription.currentSubscription")}
               </p>
               <div className="flex items-center gap-2.5">
-                <span className="text-xl font-bold text-[#172554]">
-                  {currentSub.planCode} Plan
+                <span className="text-xl font-bold text-[#1A1A1A]">
+                  {td(currentSub.planCode)} {t("subscription.planSuffix")}
                 </span>
                 <Badge
                   variant={
                     currentSub.status === "ACTIVE" ? "success" : "warning"
                   }
                 >
-                  {currentSub.status}
+                  {td(currentSub.status)}
                 </Badge>
               </div>
               {currentSub.endDate && (
-                <p className="text-xs text-slate-500">
-                  Valid until {formatDate(currentSub.endDate)}
+                <p className="text-xs text-[#71717A]">
+                  {t("subscription.validUntil")}{" "}
+                  {formatDate(currentSub.endDate, lang)}
                 </p>
               )}
             </div>
-            <div className="text-sm text-slate-600">
-              Billing: <strong>{currentSub.billingCycle}</strong>
+            <div className="text-sm text-[#71717A]">
+              {t("subscription.billing")}{" "}
+              <strong>{td(currentSub.billingCycle)}</strong>
             </div>
           </CardContent>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {plans.map((plan) => {
           const price =
             billingCycle === "YEARLY"
-              ? plan.monthlyPrice * 10
+              ? plan.yearlyPrice ?? plan.monthlyPrice * 10
               : plan.monthlyPrice;
           const isCurrentPlan =
             currentSub?.status === "ACTIVE" &&
@@ -158,32 +162,34 @@ function SubscriptionContent() {
           return (
             <Card
               key={plan.code}
-              className={`flex flex-col justify-between ${
-                isCurrentPlan ? "border-[#2563EB] ring-1 ring-[#2563EB]/25" : ""
+              className={`h-full flex flex-col ${
+                isCurrentPlan ? "border-[#FF4B26] ring-1 ring-[#FF4B26]/25" : ""
               }`}
             >
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-lg">{plan.name}</CardTitle>
+              <CardHeader className="min-h-[124px] flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2 min-h-[28px]">
+                  <CardTitle className="text-lg">{td(plan.name)}</CardTitle>
                   {isCurrentPlan && (
-                    <Badge variant="default" className="bg-[#2563EB] text-white">
-                      Active
+                    <Badge variant="default" className="bg-[#FF4B26] text-white shrink-0">
+                      {t("subscription.active")}
                     </Badge>
                   )}
                 </div>
-                <p className="text-2xl font-bold text-[#172554] pt-2">
+                <p className="text-2xl font-bold text-[#1A1A1A] pt-2">
                   {formatNPR(price)}
-                  <span className="text-xs font-normal text-slate-500">
-                    /{billingCycle === "YEARLY" ? "14 months" : "month"}
+                  <span className="text-xs font-normal text-[#71717A]">
+                    {billingCycle === "YEARLY"
+                      ? t("subscription.per14Months")
+                      : t("subscription.perMonth")}
                   </span>
                 </p>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <ul className="space-y-2 text-sm text-slate-600">
+              <CardContent className="flex-1 flex flex-col pt-0">
+                <ul className="space-y-2 text-sm text-[#71717A] mb-6">
                   {plan.features.map((f: string) => (
                     <li key={f} className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-[#16A34A] shrink-0" />
-                      <span>{f}</span>
+                      <span>{td(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -191,14 +197,14 @@ function SubscriptionContent() {
                   onClick={() => handleSubscribe(plan.code)}
                   disabled={isCurrentPlan || loadingPlan === plan.code}
                   variant={isCurrentPlan ? "secondary" : "default"}
-                  className="w-full gap-2"
+                  className="w-full gap-2 mt-auto"
                 >
                   <CreditCard className="h-4 w-4" />
                   {isCurrentPlan
-                    ? "Current Plan"
+                    ? t("subscription.currentPlan")
                     : loadingPlan === plan.code
-                    ? "Redirecting to eSewa..."
-                    : "Upgrade Plan"}
+                    ? t("subscription.redirectingEsewa")
+                    : t("subscription.upgradePlan")}
                 </Button>
               </CardContent>
             </Card>
@@ -208,17 +214,19 @@ function SubscriptionContent() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Payment History</CardTitle>
+          <CardTitle className="text-base">
+            {t("subscription.paymentHistory")}
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Transaction UUID</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>{t("subscription.colUuid")}</TableHead>
+                <TableHead>{t("subscription.colPlan")}</TableHead>
+                <TableHead>{t("subscription.colAmount")}</TableHead>
+                <TableHead>{t("subscription.colStatus")}</TableHead>
+                <TableHead>{t("subscription.colDate")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -227,7 +235,7 @@ function SubscriptionContent() {
                   <TableCell className="font-mono text-xs">
                     {p.transactionUuid}
                   </TableCell>
-                  <TableCell>{p.planCode}</TableCell>
+                  <TableCell>{td(p.planCode)}</TableCell>
                   <TableCell className="font-semibold">
                     {formatNPR(p.amount)}
                   </TableCell>
@@ -241,11 +249,11 @@ function SubscriptionContent() {
                           : "warning"
                       }
                     >
-                      {p.status}
+                      {td(p.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
-                    {formatDate(p.createdAt)}
+                  <TableCell className="text-xs text-[#71717A]">
+                    {formatDate(p.createdAt, lang)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -253,9 +261,9 @@ function SubscriptionContent() {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-8 text-slate-400"
+                    className="text-center py-8 text-gray-400"
                   >
-                    No payment records yet.
+                    {t("subscription.emptyPayments")}
                   </TableCell>
                 </TableRow>
               )}

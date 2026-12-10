@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import bcrypt from "bcryptjs";
 
 const COOKIE_NAME = "retailpro_session";
@@ -58,10 +58,13 @@ export async function getSession(): Promise<SessionPayload | null> {
 
 export async function setSessionCookie(payload: SessionPayload) {
   const token = await signSessionToken(payload);
-  const cookieStore = await cookies();
+  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const proto = reqHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const isHttps = proto === "https";
+
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 7,

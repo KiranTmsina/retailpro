@@ -16,15 +16,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 const filterOptions = [
-  { key: "all", label: "All Time" },
-  { key: "today", label: "Today" },
-  { key: "7days", label: "Last 7 Days" },
-  { key: "1month", label: "Last 1 Month" },
+  { key: "all", labelKey: "sales.filterAll" },
+  { key: "today", labelKey: "sales.filterToday" },
+  { key: "7days", labelKey: "sales.filter7Days" },
+  { key: "1month", labelKey: "sales.filter1Month" },
 ];
 
 export default function SalesPage() {
+  const { t, td, lang } = useTranslation();
   const [sales, setSales] = useState<any[]>([]);
   const [period, setPeriod] = useState("all");
   const [selectedSale, setSelectedSale] = useState<any | null>(null);
@@ -46,7 +48,7 @@ export default function SalesPage() {
     if (!selectedSale) return;
     if (
       !confirm(
-        `Issue full refund for ${selectedSale.invoiceNumber} and restore stock?`
+        t("sales.confirmRefund").replace("{invoice}", selectedSale.invoiceNumber)
       )
     )
       return;
@@ -76,25 +78,22 @@ export default function SalesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">Sales History</h1>
-          <p className="text-sm text-slate-500">
-            Filter sales by date range or click a row to view details and issue
-            refunds
-          </p>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("sales.title")}</h1>
+          <p className="text-sm text-[#71717A]">{t("sales.subtitle")}</p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+        <div className="inline-flex rounded-xl bg-gray-100 p-1 border border-[#E5E7EB] self-start">
           {filterOptions.map((opt) => (
             <button
               key={opt.key}
               onClick={() => setPeriod(opt.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 period === opt.key
-                  ? "bg-white text-[#172554] shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#1A1A1A] shadow-xs"
+                  : "text-[#71717A] hover:text-[#1A1A1A]"
               }`}
             >
-              {opt.label}
+              {t(opt.labelKey)}
             </button>
           ))}
         </div>
@@ -105,13 +104,13 @@ export default function SalesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Invoice #</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Items</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>{t("sales.colInvoice")}</TableHead>
+                <TableHead>{t("sales.colCustomer")}</TableHead>
+                <TableHead>{t("sales.colItems")}</TableHead>
+                <TableHead>{t("sales.colMethod")}</TableHead>
+                <TableHead>{t("sales.colStatus")}</TableHead>
+                <TableHead>{t("sales.colTotal")}</TableHead>
+                <TableHead>{t("sales.colDate")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -122,15 +121,17 @@ export default function SalesPage() {
                     setError("");
                     setSelectedSale(s);
                   }}
-                  className="cursor-pointer hover:bg-blue-50/40"
+                  className="cursor-pointer hover:bg-orange-50/40"
                 >
-                  <TableCell className="font-semibold text-[#172554]">
+                  <TableCell className="font-semibold text-[#1A1A1A]">
                     {s.invoiceNumber}
                   </TableCell>
-                  <TableCell>{s.customerName || "Walk-in"}</TableCell>
-                  <TableCell>{s.items?.length || 0} items</TableCell>
+                  <TableCell>{s.customerName || t("sales.walkIn")}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{s.paymentMethod}</Badge>
+                    {s.items?.length || 0} {t("common.items")}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">{td(s.paymentMethod)}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -138,14 +139,14 @@ export default function SalesPage() {
                         s.status === "REFUNDED" ? "danger" : "success"
                       }
                     >
-                      {s.status || "COMPLETED"}
+                      {td(s.status || "COMPLETED")}
                     </Badge>
                   </TableCell>
                   <TableCell className="font-semibold">
                     {formatNPR(s.totalAmount)}
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
-                    {formatDateTime(s.createdAt)}
+                  <TableCell className="text-xs text-[#71717A]">
+                    {formatDateTime(s.createdAt, lang)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -153,9 +154,9 @@ export default function SalesPage() {
                 <TableRow>
                   <TableCell
                     colSpan={7}
-                    className="text-center py-10 text-slate-400"
+                    className="text-center py-10 text-gray-400"
                   >
-                    No sales recorded for this period.
+                    {t("sales.empty")}
                   </TableCell>
                 </TableRow>
               )}
@@ -167,7 +168,7 @@ export default function SalesPage() {
       <Modal
         open={!!selectedSale}
         onClose={() => setSelectedSale(null)}
-        title="Invoice & Refund Details"
+        title={t("sales.modalTitle")}
       >
         {selectedSale && (
           <div className="space-y-4 text-sm">
@@ -176,9 +177,9 @@ export default function SalesPage() {
                 {error}
               </div>
             )}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-4 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-[#172554]">
+                <span className="font-bold text-[#1A1A1A]">
                   {selectedSale.invoiceNumber}
                 </span>
                 <Badge
@@ -186,16 +187,19 @@ export default function SalesPage() {
                     selectedSale.status === "REFUNDED" ? "danger" : "success"
                   }
                 >
-                  {selectedSale.status || "COMPLETED"}
+                  {td(selectedSale.status || "COMPLETED")}
                 </Badge>
               </div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Customer: {selectedSale.customerName || "Walk-in"}</span>
-                <span>{formatDateTime(selectedSale.createdAt)}</span>
+              <div className="flex justify-between text-xs text-[#71717A]">
+                <span>
+                  {t("sales.customerLabel")}:{" "}
+                  {selectedSale.customerName || t("sales.walkIn")}
+                </span>
+                <span>{formatDateTime(selectedSale.createdAt, lang)}</span>
               </div>
               {selectedSale.status === "REFUNDED" && selectedSale.refundReason && (
                 <p className="text-xs text-[#DC2626]">
-                  Refund Reason: {selectedSale.refundReason}
+                  {t("sales.refundReasonLabel")} {selectedSale.refundReason}
                 </p>
               )}
             </div>
@@ -204,7 +208,7 @@ export default function SalesPage() {
               {selectedSale.items?.map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className="flex justify-between text-xs border-b border-slate-100 pb-1.5"
+                  className="flex justify-between text-xs border-b border-gray-100 pb-1.5"
                 >
                   <span>
                     {item.productName} x {item.quantity}
@@ -212,22 +216,22 @@ export default function SalesPage() {
                   <span className="font-medium">{formatNPR(item.total)}</span>
                 </div>
               ))}
-              <div className="flex justify-between font-bold text-[#172554] pt-2">
-                <span>Total Amount</span>
+              <div className="flex justify-between font-bold text-[#1A1A1A] pt-2">
+                <span>{t("sales.totalAmount")}</span>
                 <span>{formatNPR(selectedSale.totalAmount)}</span>
               </div>
             </div>
 
             {selectedSale.status !== "REFUNDED" && (
-              <div className="space-y-3 border-t border-slate-200 pt-3">
+              <div className="space-y-3 border-t border-[#E5E7EB] pt-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-700 block mb-1">
-                    Refund Reason (Optional)
+                  <label className="text-xs font-medium text-gray-700 block mb-1">
+                    {t("sales.refundReasonOptional")}
                   </label>
                   <Input
                     value={refundReason}
                     onChange={(e) => setRefundReason(e.target.value)}
-                    placeholder="e.g. Damaged item / Customer return"
+                    placeholder={t("sales.refundPlaceholder")}
                   />
                 </div>
                 <Button
@@ -237,7 +241,9 @@ export default function SalesPage() {
                   className="w-full gap-2"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  {refunding ? "Processing Refund..." : "Issue Refund & Restore Stock"}
+                  {refunding
+                    ? t("sales.processingRefund")
+                    : t("sales.issueRefundRestore")}
                 </Button>
               </div>
             )}

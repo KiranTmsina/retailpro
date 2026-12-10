@@ -28,28 +28,39 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/theme-provider";
+import { LanguageToggle, useLanguage } from "@/components/language-provider";
+import { TranslationKey } from "@/lib/i18n";
+import { hasFeatureAccess, PlanFeature } from "@/lib/plans";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/pos", label: "POS Billing", icon: ShoppingCart, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
-  { href: "/dashboard/products", label: "Products", icon: Package, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/categories", label: "Categories", icon: FolderTree, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/inventory", label: "Inventory", icon: Boxes, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/sales", label: "Sales", icon: Receipt, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
-  { href: "/dashboard/purchases", label: "Purchases", icon: ShoppingBag, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/customers", label: "Customers", icon: Users, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/suppliers", label: "Suppliers", icon: Truck, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/expenses", label: "Expenses", icon: Wallet, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/reports", label: "Reports", icon: BarChart3, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/team", label: "Team & Staff", icon: UserCog, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard, roles: ["SHOP_OWNER", "Owner"] },
-  { href: "/dashboard/support", label: "Support & Feedback", icon: MessageSquarePlus, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings, roles: ["SHOP_OWNER", "Owner"] },
+const navItems: Array<{
+  href: string;
+  labelKey: TranslationKey;
+  icon: React.ComponentType<{ className?: string }>;
+  roles: string[];
+  feature?: PlanFeature;
+}> = [
+  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/pos", labelKey: "posBilling", icon: ShoppingCart, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
+  { href: "/dashboard/products", labelKey: "products", icon: Package, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/categories", labelKey: "categories", icon: FolderTree, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/inventory", labelKey: "inventory", icon: Boxes, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/sales", labelKey: "sales", icon: Receipt, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
+  { href: "/dashboard/purchases", labelKey: "purchases", icon: ShoppingBag, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/customers", labelKey: "customers", icon: Users, roles: ["SHOP_OWNER", "Owner"], feature: "CUSTOMERS" },
+  { href: "/dashboard/suppliers", labelKey: "suppliers", icon: Truck, roles: ["SHOP_OWNER", "Owner"], feature: "SUPPLIERS" },
+  { href: "/dashboard/expenses", labelKey: "expenses", icon: Wallet, roles: ["SHOP_OWNER", "Owner"], feature: "EXPENSES" },
+  { href: "/dashboard/reports", labelKey: "reports", icon: BarChart3, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/team", labelKey: "teamStaff", icon: UserCog, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/subscription", labelKey: "subscription", icon: CreditCard, roles: ["SHOP_OWNER", "Owner"] },
+  { href: "/dashboard/support", labelKey: "supportFeedback", icon: MessageSquarePlus, roles: ["SHOP_OWNER", "Owner", "CASHIER", "Cashier"] },
+  { href: "/dashboard/settings", labelKey: "settings", icon: Settings, roles: ["SHOP_OWNER", "Owner"] },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<{
@@ -60,9 +71,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [businessName, setBusinessName] = useState("My Store");
   const [logoUrl, setLogoUrl] = useState("");
   const [subStatus, setSubStatus] = useState<string | null>(null);
+  const [activePlanCode, setActivePlanCode] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me")
+    fetch("/api/auth/me", { cache: "no-store" })
       .then((res) => {
         if (res.status === 401) {
           router.push("/login");
@@ -92,6 +104,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           if (data.subscription?.status) {
             setSubStatus(data.subscription.status);
           }
+          setActivePlanCode(
+            data.activePlanCode ||
+              (data.subscription?.status === "ACTIVE"
+                ? data.subscription.planCode
+                : "BASIC")
+          );
         }
       })
       .catch(() => {});
@@ -105,22 +123,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const userRole = user?.role || "SHOP_OWNER";
   const isCashier = userRole === "CASHIER" || userRole === "Cashier";
   const isOwner = userRole === "SHOP_OWNER" || userRole === "Owner";
-  const visibleNavItems = navItems.filter((item) =>
-    item.roles.includes(userRole)
+  const effectivePlan = activePlanCode || "BASIC";
+  const visibleNavItems = navItems.filter(
+    (item) =>
+      item.roles.includes(userRole) &&
+      (!item.feature || hasFeatureAccess(effectivePlan, item.feature))
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
+    <div className="min-h-screen bg-[#F7F7F8] flex">
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col border-r border-slate-200 bg-white transition-all duration-200 shrink-0 no-print",
+          "hidden lg:flex flex-col border-r border-[#E5E7EB] bg-white transition-all duration-200 shrink-0 no-print",
           collapsed ? "w-20" : "w-64"
         )}
       >
         <div
           className={cn(
-            "flex h-16 items-center border-b border-slate-100",
+            "flex h-16 items-center border-b border-gray-100",
             collapsed ? "justify-center gap-1 px-2" : "justify-between px-4"
           )}
         >
@@ -128,23 +149,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             href={isCashier ? "/dashboard/pos" : "/dashboard"}
             className="flex items-center gap-2.5 min-w-0"
           >
-            <div
-              className={cn(
-                "flex shrink-0 items-center justify-center rounded-lg bg-[#172554] text-white",
-                collapsed ? "h-8 w-8" : "h-9 w-9"
-              )}
-            >
-              <Store className={collapsed ? "h-4 w-4" : "h-5 w-5"} />
+            <div className="bg-[#FF4B26] rounded-lg p-1.5 flex items-center justify-center shrink-0">
+              <Store className={cn("text-white", collapsed ? "w-4 h-4" : "w-5 h-5")} />
             </div>
             {!collapsed && (
-              <span className="text-lg font-bold tracking-tight text-[#172554] truncate">
-                Retail<span className="text-[#2563EB]">Pro</span>
+              <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-white truncate">
+                Retail<span className="text-[#FF4B26]">Pro</span>
               </span>
             )}
           </Link>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+            className="shrink-0 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 cursor-pointer"
             aria-label="Toggle sidebar"
           >
             {collapsed ? (
@@ -167,33 +183,33 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                title={collapsed ? item.label : undefined}
+                title={collapsed ? t(item.labelKey) : undefined}
                 className={cn(
                   "flex items-center gap-3 rounded-xl py-2.5 text-sm font-medium transition-colors",
                   collapsed ? "justify-center px-2" : "px-3",
                   active
-                    ? "bg-[#2563EB] text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-[#FF4B26] text-white shadow-xs"
+                    : "text-[#71717A] hover:bg-gray-100 hover:text-[#1A1A1A]"
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-gray-100 p-3">
           <button
             onClick={handleLogout}
-            title={collapsed ? "Logout" : undefined}
+            title={collapsed ? t("logout") : undefined}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-[#DC2626] transition-colors cursor-pointer",
+              "flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-medium text-[#71717A] hover:bg-red-50 hover:text-[#DC2626] transition-colors cursor-pointer",
               collapsed ? "justify-center px-2" : "px-3"
             )}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Logout</span>}
+            {!collapsed && <span>{t("logout")}</span>}
           </button>
         </div>
       </aside>
@@ -202,17 +218,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/50"
+            className="fixed inset-0 bg-black/40"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 bg-white h-full flex flex-col border-r border-slate-200">
-            <div className="flex h-16 items-center justify-between px-4 border-b border-slate-100">
-              <span className="text-lg font-bold text-[#172554]">
-                Retail<span className="text-[#2563EB]">Pro</span>
-              </span>
+          <aside className="relative z-10 w-64 bg-white h-full flex flex-col border-r border-[#E5E7EB]">
+            <div className="flex h-16 items-center justify-between px-4 border-b border-gray-100">
+              <Link
+                href={isCashier ? "/dashboard/pos" : "/dashboard"}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5"
+              >
+                <div className="bg-[#FF4B26] rounded-lg p-1.5 flex items-center justify-center shrink-0">
+                  <Store className="text-white w-5 h-5" />
+                </div>
+                <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
+                  Retail<span className="text-[#FF4B26]">Pro</span>
+                </span>
+              </Link>
               <button
                 onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -232,23 +257,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
                       active
-                        ? "bg-[#2563EB] text-white"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#FF4B26] text-white"
+                        : "text-[#71717A] hover:bg-gray-100 hover:text-[#1A1A1A]"
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </Link>
                 );
               })}
             </nav>
-            <div className="border-t border-slate-100 p-3">
+            <div className="border-t border-gray-100 p-3">
               <button
                 onClick={handleLogout}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#DC2626] hover:bg-red-50"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Logout</span>
+                <span>{t("logout")}</span>
               </button>
             </div>
           </aside>
@@ -257,11 +282,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white px-4 sm:px-6 no-print">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E5E7EB] bg-white px-4 sm:px-6 no-print">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              className="lg:hidden rounded-lg p-2 text-gray-600 hover:bg-gray-100"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -271,15 +296,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <img
                   src={logoUrl}
                   alt={businessName}
-                  className="h-9 w-9 rounded-lg object-cover border border-slate-200 shrink-0"
+                  className="h-9 w-9 rounded-lg object-cover border border-[#E5E7EB] shrink-0"
                 />
               )}
               <div>
-                <h2 className="text-sm font-semibold text-[#172554]">
+                <h2 className="text-sm font-semibold text-[#1A1A1A]">
                   {businessName}
                 </h2>
-                <p className="text-xs text-slate-500 hidden sm:block">
-                  {isCashier ? "CASHIER" : "SHOP_OWNER"} Workspace
+                <p className="text-xs text-[#71717A] hidden sm:block">
+                  {isCashier ? "CASHIER" : "SHOP_OWNER"} {t("workspace")}
                 </p>
               </div>
             </div>
@@ -292,15 +317,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   variant={subStatus === "ACTIVE" ? "success" : "warning"}
                   className="cursor-pointer"
                 >
-                  Plan: {subStatus}
+                  {t("plan")}: {subStatus}
                 </Badge>
               </Link>
             )}
+            <div className="flex items-center gap-2">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-sm font-medium text-slate-900">
-                {user?.name || "Loading..."}
+              <span className="text-sm font-medium text-[#1A1A1A]">
+                {user?.name || t("loading")}
               </span>
-              <span className="text-xs text-slate-500">{user?.email || ""}</span>
+              <span className="text-xs text-[#71717A]">{user?.email || ""}</span>
             </div>
           </div>
         </header>

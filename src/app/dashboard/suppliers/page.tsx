@@ -14,9 +14,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useTranslation } from "@/components/language-provider";
+import { UpgradePrompt } from "@/components/upgrade-prompt";
 
 export default function SuppliersPage() {
+  const { t } = useTranslation();
   const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -27,8 +31,17 @@ export default function SuppliersPage() {
   });
 
   const load = async () => {
-    const res = await fetch("/api/suppliers");
+    const res = await fetch("/api/suppliers", { cache: "no-store" });
     const data = await res.json();
+    if (res.status === 403) {
+      setLockedMessage(
+        data.error ||
+          "Supplier management is available on the Standard and Premium plans."
+      );
+      setSuppliers([]);
+      return;
+    }
+    setLockedMessage(null);
     setSuppliers(data.suppliers || []);
   };
 
@@ -53,16 +66,35 @@ export default function SuppliersPage() {
     load();
   };
 
+  if (lockedMessage) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("suppliers.title")}
+          </h1>
+          <p className="text-sm text-[#71717A]">{t("suppliers.subtitle")}</p>
+        </div>
+        <UpgradePrompt
+          title="Suppliers Locked on Current Plan"
+          description={lockedMessage}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">Suppliers</h1>
-          <p className="text-sm text-slate-500">Manage vendors and wholesale suppliers</p>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("suppliers.title")}
+          </h1>
+          <p className="text-sm text-[#71717A]">{t("suppliers.subtitle")}</p>
         </div>
         <Button onClick={() => setOpen(true)} className="gap-2">
           <Plus className="h-4 w-4" />
-          Add Supplier
+          {t("suppliers.addSupplier")}
         </Button>
       </div>
 
@@ -71,12 +103,14 @@ export default function SuppliersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Address</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t("suppliers.colName")}</TableHead>
+                <TableHead>{t("suppliers.colCompany")}</TableHead>
+                <TableHead>{t("suppliers.colPhone")}</TableHead>
+                <TableHead>{t("suppliers.colEmail")}</TableHead>
+                <TableHead>{t("suppliers.colAddress")}</TableHead>
+                <TableHead className="text-right">
+                  {t("suppliers.colAction")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -99,8 +133,8 @@ export default function SuppliersPage() {
               ))}
               {suppliers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-slate-400">
-                    No suppliers added yet.
+                  <TableCell colSpan={6} className="text-center py-8 text-gray-400">
+                    {t("suppliers.empty")}
                   </TableCell>
                 </TableRow>
               )}
@@ -109,38 +143,44 @@ export default function SuppliersPage() {
         </CardContent>
       </Card>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Add Supplier">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("suppliers.addSupplier")}
+      >
         <form onSubmit={handleSave} className="space-y-4">
           <Input
             required
-            placeholder="Contact Name"
+            placeholder={t("suppliers.contactNamePlaceholder")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <Input
             required
-            placeholder="Company Name"
+            placeholder={t("suppliers.companyNamePlaceholder")}
             value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
           />
           <Input
             required
-            placeholder="Phone Number"
+            placeholder={t("suppliers.phonePlaceholder")}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
           />
           <Input
             type="email"
-            placeholder="Email (optional)"
+            placeholder={t("suppliers.emailPlaceholder")}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
           <Input
-            placeholder="Address (optional)"
+            placeholder={t("suppliers.addressPlaceholder")}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
-          <Button type="submit" className="w-full">Save Supplier</Button>
+          <Button type="submit" className="w-full">
+            {t("suppliers.saveSupplier")}
+          </Button>
         </form>
       </Modal>
     </div>

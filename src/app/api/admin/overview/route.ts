@@ -7,6 +7,10 @@ import { Subscription } from "@/models/Subscription";
 import { SubscriptionPlan } from "@/models/SubscriptionPlan";
 import { Payment } from "@/models/Payment";
 import { SupportReport } from "@/models/SupportReport";
+import { withSyncedPlanFeatures } from "@/lib/plans";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   const { error } = await requireSuperAdmin();
@@ -50,25 +54,32 @@ export async function GET() {
     (s) => s.status === "EXPIRED"
   ).length;
 
-  return NextResponse.json({
-    stats: {
-      totalBusinesses: businesses.length,
-      totalUsers: users.length,
-      activeSubscriptions,
-      expiredSubscriptions,
-      totalRevenue,
+  return NextResponse.json(
+    {
+      stats: {
+        totalBusinesses: businesses.length,
+        totalUsers: users.length,
+        activeSubscriptions,
+        expiredSubscriptions,
+        totalRevenue,
+      },
+      needsAttention: {
+        unreadReports,
+        expiringSoon,
+        newSignupsThisWeek,
+      },
+      businesses,
+      users,
+      plans: plans.map(withSyncedPlanFeatures),
+      subscriptions,
+      payments,
     },
-    needsAttention: {
-      unreadReports,
-      expiringSoon,
-      newSignupsThisWeek,
-    },
-    businesses,
-    users,
-    plans,
-    subscriptions,
-    payments,
-  });
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    }
+  );
 }
 
 export async function PATCH(req: NextRequest) {

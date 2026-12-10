@@ -12,8 +12,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useTranslation } from "@/components/language-provider";
 
 export default function AdminBusinessesPage() {
+  const { t, td } = useTranslation();
   const [businesses, setBusinesses] = useState<any[]>([]);
 
   const load = async () => {
@@ -39,10 +41,10 @@ export default function AdminBusinessesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">Businesses</h1>
-        <p className="text-sm text-slate-500">
-          Activate or suspend registered tenant businesses
-        </p>
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("admin.businessesTitle")}
+        </h1>
+        <p className="text-sm text-[#71717A]">{t("admin.businessesSub")}</p>
       </div>
 
       <Card>
@@ -50,12 +52,14 @@ export default function AdminBusinessesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Business Name</TableHead>
-                <TableHead>Owner</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t("admin.colBusinessName")}</TableHead>
+                <TableHead>{t("admin.colOwner")}</TableHead>
+                <TableHead>{t("admin.colEmail")}</TableHead>
+                <TableHead>{t("admin.colType")}</TableHead>
+                <TableHead>{t("admin.colStatus")}</TableHead>
+                <TableHead className="text-right">
+                  {t("admin.colAction")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -64,10 +68,10 @@ export default function AdminBusinessesPage() {
                   <TableCell className="font-medium">{b.businessName}</TableCell>
                   <TableCell>{b.ownerName}</TableCell>
                   <TableCell>{b.email}</TableCell>
-                  <TableCell>{b.businessType}</TableCell>
+                  <TableCell>{td(b.businessType)}</TableCell>
                   <TableCell>
                     <Badge variant={b.status === "ACTIVE" ? "success" : "danger"}>
-                      {b.status}
+                      {td(b.status)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
@@ -76,7 +80,9 @@ export default function AdminBusinessesPage() {
                       variant={b.status === "ACTIVE" ? "destructive" : "default"}
                       onClick={() => toggleStatus(b._id, b.status)}
                     >
-                      {b.status === "ACTIVE" ? "Suspend" : "Activate"}
+                      {b.status === "ACTIVE"
+                        ? t("admin.suspend")
+                        : t("admin.activate")}
                     </Button>
                   </TableCell>
                 </TableRow>

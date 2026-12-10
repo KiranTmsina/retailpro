@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireShopAuth } from "@/lib/tenant";
+import { requirePlanFeature, requireShopAuth } from "@/lib/tenant";
 import { connectDB } from "@/lib/db";
 import { Expense } from "@/models/Expense";
 
 export async function GET() {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "EXPENSES",
+    "Expense management"
+  );
+  if (!gate.allowed) return gate.error;
 
   await connectDB();
   const expenses = await Expense.find({ businessId: ctx.businessId })
@@ -17,6 +24,13 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "EXPENSES",
+    "Expense management"
+  );
+  if (!gate.allowed) return gate.error;
 
   const body = await req.json();
   if (!body.title || !body.amount) {
@@ -43,6 +57,13 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "EXPENSES",
+    "Expense management"
+  );
+  if (!gate.allowed) return gate.error;
 
   const id = req.nextUrl.searchParams.get("id");
   await connectDB();

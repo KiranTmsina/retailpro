@@ -6,9 +6,11 @@ import { AlertCircle, Clock, UserPlus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatNPR } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState<any>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     fetch("/api/admin/overview")
@@ -33,16 +35,16 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">System Overview</h1>
-        <p className="text-sm text-slate-500">
-          Platform-wide metrics across all registered retail businesses
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("systemOverview")}</h1>
+        <p className="text-sm text-[#71717A]">
+          {t("platformMetricsSub")}
         </p>
       </div>
 
       {/* Needs Attention Section */}
       <div>
-        <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-3">
-          Needs Attention
+        <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-3">
+          {t("needsAttention")}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link href="/admin/reports">
@@ -50,9 +52,9 @@ export default function AdminOverviewPage() {
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-amber-800">
-                    Unread Reports
+                    {t("unreadReports")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-[#172554]">
+                  <p className="mt-1 text-2xl font-bold text-[#1A1A1A]">
                     {attention.unreadReports}
                   </p>
                 </div>
@@ -68,9 +70,9 @@ export default function AdminOverviewPage() {
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-[#DC2626]">
-                    Expiring in 7 Days
+                    {t("expiringIn7Days")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-[#172554]">
+                  <p className="mt-1 text-2xl font-bold text-[#1A1A1A]">
                     {attention.expiringSoon}
                   </p>
                 </div>
@@ -82,17 +84,17 @@ export default function AdminOverviewPage() {
           </Link>
 
           <Link href="/admin/businesses">
-            <Card className="border-blue-200 bg-blue-50/30 hover:shadow-sm transition-shadow cursor-pointer">
+            <Card className="border-orange-200 bg-orange-50/40 hover:shadow-sm transition-shadow cursor-pointer">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-[#2563EB]">
-                    New Signups This Week
+                  <p className="text-xs font-medium text-[#FF4B26]">
+                    {t("newSignupsThisWeek")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-[#172554]">
+                  <p className="mt-1 text-2xl font-bold text-[#1A1A1A]">
                     {attention.newSignupsThisWeek}
                   </p>
                 </div>
-                <div className="h-10 w-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-orange-100 text-[#FF4B26] flex items-center justify-center">
                   <UserPlus className="h-5 w-5" />
                 </div>
               </CardContent>
@@ -103,16 +105,16 @@ export default function AdminOverviewPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total Businesses", val: stats.totalBusinesses },
-          { label: "Total Users", val: stats.totalUsers },
-          { label: "Active Subscriptions", val: stats.activeSubscriptions },
-          { label: "Expired Subscriptions", val: stats.expiredSubscriptions },
-          { label: "Subscription Revenue", val: formatNPR(stats.totalRevenue) },
+          { label: t("totalBusinesses"), val: stats.totalBusinesses },
+          { label: t("totalUsers"), val: stats.totalUsers },
+          { label: t("activeSubscriptions"), val: stats.activeSubscriptions },
+          { label: t("expiredSubscriptions"), val: stats.expiredSubscriptions },
+          { label: t("subscriptionRevenue"), val: formatNPR(stats.totalRevenue) },
         ].map((c) => (
           <Card key={c.label}>
             <CardContent className="p-5">
-              <p className="text-xs font-medium text-slate-500">{c.label}</p>
-              <p className="mt-2 text-xl font-bold text-[#172554]">{c.val}</p>
+              <p className="text-xs font-medium text-[#71717A]">{c.label}</p>
+              <p className="mt-2 text-xl font-bold text-[#1A1A1A]">{c.val}</p>
             </CardContent>
           </Card>
         ))}
@@ -120,17 +122,17 @@ export default function AdminOverviewPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Recent Registered Businesses</CardTitle>
+          <CardTitle className="text-base">{t("recentRegisteredBusinesses")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {data?.businesses?.slice(0, 6).map((b: any) => (
             <div
               key={b._id}
-              className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0 text-sm"
+              className="flex items-center justify-between border-b border-gray-100 pb-2 last:border-0 text-sm"
             >
               <div>
-                <p className="font-medium text-slate-900">{b.businessName}</p>
-                <p className="text-xs text-slate-500">
+                <p className="font-medium text-[#1A1A1A]">{b.businessName}</p>
+                <p className="text-xs text-[#71717A]">
                   {b.ownerName} • {b.email}
                 </p>
               </div>

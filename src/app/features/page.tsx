@@ -65,15 +65,15 @@ const featureList = [
 
 export default function FeaturesPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F7F8]">
       <PublicNavbar />
       <main className="flex-1 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#172554]">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A]">
               Powerful Features for Modern Retail
             </h1>
-            <p className="mt-3 text-slate-600">
+            <p className="mt-3 text-[#71717A]">
               Every tool you need to manage inventory, serve customers faster,
               and grow your retail business.
             </p>
@@ -85,15 +85,15 @@ export default function FeaturesPage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+                  className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xs"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB] mb-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-[#FF4B26] mb-4">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h2 className="font-semibold text-slate-900 mb-2">
+                  <h2 className="font-semibold text-[#1A1A1A] mb-2">
                     {item.title}
                   </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#71717A] leading-relaxed">
                     {item.desc}
                   </p>
                 </div>

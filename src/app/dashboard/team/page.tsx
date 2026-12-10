@@ -15,8 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useTranslation } from "@/components/language-provider";
 
 export default function TeamPage() {
+  const { t, td } = useTranslation();
   const [staff, setStaff] = useState<any[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string>("");
   const [open, setOpen] = useState(false);
@@ -150,15 +152,14 @@ export default function TeamPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">Team &amp; Staff</h1>
-          <p className="text-sm text-slate-500">
-            Create Cashiers with auto-generated login usernames (no email
-            required)
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("teamStaff")}</h1>
+          <p className="text-sm text-[#71717A]">
+            {t("teamSub")}
           </p>
         </div>
         <Button onClick={() => setOpen(true)} className="gap-2">
           <Plus className="h-4 w-4" />
-          Add Staff Member
+          {t("addStaffMember")}
         </Button>
       </div>
 
@@ -167,37 +168,42 @@ export default function TeamPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Username / Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t("team.colName")}</TableHead>
+                <TableHead>{t("team.colUsernameEmail")}</TableHead>
+                <TableHead>{t("team.colRole")}</TableHead>
+                <TableHead>{t("team.colStatus")}</TableHead>
+                <TableHead className="text-right">{t("team.colAction")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {staff.map((m) => (
+              {staff.map((m) => {
+                const normalizedRole =
+                  m.role === "Owner"
+                    ? "SHOP_OWNER"
+                    : m.role === "Cashier"
+                    ? "CASHIER"
+                    : m.role;
+                return (
                 <TableRow key={m._id}>
-                  <TableCell className="font-medium text-slate-900">
+                  <TableCell className="font-medium text-[#1A1A1A]">
                     {m.name}
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-xs text-[#172554]">
+                    <span className="font-mono text-xs text-[#1A1A1A]">
                       {m.username || m.email || "-"}
                     </span>
                     {m.email && m.username && (
-                      <span className="block text-[11px] text-slate-400">
+                      <span className="block text-[11px] text-gray-400">
                         {m.email}
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="default">
-                      {m.role === "Owner" ? "SHOP_OWNER" : m.role === "Cashier" ? "CASHIER" : m.role}
-                    </Badge>
+                    <Badge variant="default">{td(normalizedRole)}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={m.isActive ? "success" : "danger"}>
-                      {m.isActive ? "Active" : "Disabled"}
+                      {td(m.isActive ? "Active" : "Disabled")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right space-x-2">
@@ -214,8 +220,8 @@ export default function TeamPage() {
                           }}
                           className="gap-1.5"
                         >
-                          <KeyRound className="h-3.5 w-3.5 text-[#2563EB]" />
-                          Reset Password
+                          <KeyRound className="h-3.5 w-3.5 text-[#FF4B26]" />
+                          {t("team.resetPassword")}
                         </Button>
                         <Button
                           size="sm"
@@ -226,12 +232,12 @@ export default function TeamPage() {
                           {m.isActive ? (
                             <>
                               <UserX className="h-3.5 w-3.5 text-[#DC2626]" />
-                              Disable
+                              {t("team.disable")}
                             </>
                           ) : (
                             <>
                               <UserCheck className="h-3.5 w-3.5 text-[#16A34A]" />
-                              Activate
+                              {t("team.activate")}
                             </>
                           )}
                         </Button>
@@ -246,26 +252,27 @@ export default function TeamPage() {
                           setDeleteTarget(m);
                         }}
                         className="gap-1.5 text-[#DC2626] hover:bg-red-50 hover:text-[#DC2626]"
-                        title="Delete Staff Member"
+                        title={t("team.delete")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Delete
+                        {t("team.delete")}
                       </Button>
                     ) : (
-                      <span className="text-xs text-slate-400 italic px-2">
-                        You
+                      <span className="text-xs text-gray-400 italic px-2">
+                        {t("team.you")}
                       </span>
                     )}
                   </TableCell>
                 </TableRow>
-              ))}
+              );
+              })}
               {staff.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-8 text-slate-400"
+                    className="text-center py-8 text-gray-400"
                   >
-                    No team members found.
+                    {t("team.empty")}
                   </TableCell>
                 </TableRow>
               )}
@@ -287,7 +294,7 @@ export default function TeamPage() {
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-slate-700">
+            <label className="text-xs font-medium text-gray-700">
               Full Name
             </label>
             <Input
@@ -298,7 +305,7 @@ export default function TeamPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700">
+            <label className="text-xs font-medium text-gray-700">
               Temporary Password
             </label>
             <Input
@@ -313,11 +320,11 @@ export default function TeamPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700">Role</label>
+            <label className="text-xs font-medium text-gray-700">Role</label>
             <select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="mt-1 flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className="mt-1 flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
             >
               <option value="CASHIER">CASHIER</option>
               <option value="SHOP_OWNER">SHOP_OWNER</option>
@@ -337,9 +344,9 @@ export default function TeamPage() {
       >
         {resetTarget && (
           <form onSubmit={handleDirectPasswordReset} className="space-y-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#71717A]">
               Set a new password directly for{" "}
-              <span className="font-mono font-semibold text-slate-800">
+              <span className="font-mono font-semibold text-[#1A1A1A]">
                 {resetTarget.username || resetTarget.name}
               </span>
               . It will be hashed and saved immediately.
@@ -355,7 +362,7 @@ export default function TeamPage() {
               </div>
             )}
             <div>
-              <label className="text-xs font-medium text-slate-700 block mb-1">
+              <label className="text-xs font-medium text-gray-700 block mb-1">
                 New Password
               </label>
               <Input
@@ -389,20 +396,20 @@ export default function TeamPage() {
       >
         {createdCredentials && (
           <div className="space-y-4 text-sm">
-            <p className="text-slate-600">
+            <p className="text-[#71717A]">
               Share these login credentials with{" "}
               <strong>{createdCredentials.name}</strong>.
             </p>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-4 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Username</span>
-                <span className="font-mono font-bold text-[#172554]">
+                <span className="text-[#71717A]">Username</span>
+                <span className="font-mono font-bold text-[#1A1A1A]">
                   {createdCredentials.username}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Password</span>
-                <span className="font-mono font-bold text-[#2563EB]">
+                <span className="text-[#71717A]">Password</span>
+                <span className="font-mono font-bold text-[#FF4B26]">
                   {createdCredentials.tempPassword}
                 </span>
               </div>
@@ -440,9 +447,9 @@ export default function TeamPage() {
       >
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#71717A]">
               Are you sure you want to permanently delete{" "}
-              <strong className="text-slate-900">{deleteTarget.name}</strong> (
+              <strong className="text-[#1A1A1A]">{deleteTarget.name}</strong> (
               <span className="font-mono text-xs">
                 {deleteTarget.username || deleteTarget.email || deleteTarget.role}
               </span>

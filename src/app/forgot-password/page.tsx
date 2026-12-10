@@ -78,30 +78,30 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+    <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-8 shadow-lg">
         <Link href="/" className="inline-flex items-center gap-2 mb-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172554] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF4B26] text-white">
             <Store className="h-5 w-5" />
           </div>
-          <span className="text-xl font-bold text-[#172554]">
-            Retail<span className="text-[#2563EB]">Pro</span>
+          <span className="text-xl font-bold text-[#1A1A1A]">
+            Retail<span className="text-[#FF4B26]">Pro</span>
           </span>
         </Link>
 
-        <h1 className="text-2xl font-bold text-slate-900">Forgot Password</h1>
-        <p className="text-sm text-slate-500 mt-1 mb-6">
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">Forgot Password</h1>
+        <p className="text-sm text-[#71717A] mt-1 mb-6">
           Owners receive an email OTP. Staff members can ask their Shop Owner to
           reset their password directly in Team &amp; Staff.
         </p>
 
         {mode === "staff_sent" && (
-          <div className="rounded-xl bg-blue-50 border border-blue-200 p-4 text-center space-y-2">
-            <ShieldAlert className="h-8 w-8 text-[#2563EB] mx-auto" />
-            <p className="text-sm font-semibold text-[#172554]">
+          <div className="rounded-xl bg-orange-50 border border-orange-200 p-4 text-center space-y-2">
+            <ShieldAlert className="h-8 w-8 text-[#FF4B26] mx-auto" />
+            <p className="text-sm font-semibold text-[#1A1A1A]">
               Contact Your Shop Owner
             </p>
-            <p className="text-xs text-slate-600">{statusMessage}</p>
+            <p className="text-xs text-[#71717A]">{statusMessage}</p>
           </div>
         )}
 
@@ -117,7 +117,7 @@ export default function ForgotPasswordPage() {
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
                 6-Digit OTP
               </label>
               <Input
@@ -138,7 +138,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
                 New Password
               </label>
               <Input
@@ -152,7 +152,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
                 Confirm New Password
               </label>
               <Input
@@ -180,7 +180,7 @@ export default function ForgotPasswordPage() {
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
                 Email or Username
               </label>
               <Input
@@ -198,11 +198,11 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-[#71717A]">
           Remember your password?{" "}
           <Link
             href="/login"
-            className="font-medium text-[#2563EB] hover:underline"
+            className="font-medium text-[#FF4B26] hover:underline"
           >
             Back to Login
           </Link>

@@ -16,9 +16,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
+import { UpgradePrompt } from "@/components/upgrade-prompt";
 
 export default function CustomersPage() {
+  const { t, lang } = useTranslation();
   const [customers, setCustomers] = useState<any[]>([]);
+  const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -34,6 +38,15 @@ export default function CustomersPage() {
   const load = async () => {
     const res = await fetch("/api/customers", { cache: "no-store" });
     const data = await res.json();
+    if (res.status === 403) {
+      setLockedMessage(
+        data.error ||
+          "Customer management is available on the Standard and Premium plans."
+      );
+      setCustomers([]);
+      return;
+    }
+    setLockedMessage(null);
     setCustomers(data.customers || []);
   };
 
@@ -72,18 +85,35 @@ export default function CustomersPage() {
     load();
   };
 
+  if (lockedMessage) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("customers.title")}
+          </h1>
+          <p className="text-sm text-[#71717A]">{t("customers.subtitle")}</p>
+        </div>
+        <UpgradePrompt
+          title="Customer Management Locked on Current Plan"
+          description={lockedMessage}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">Customers</h1>
-          <p className="text-sm text-slate-500">
-            Click any customer row to view loyalty points and purchase history
-          </p>
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("customers.title")}
+          </h1>
+          <p className="text-sm text-[#71717A]">{t("customers.subtitle")}</p>
         </div>
         <Button onClick={() => setOpen(true)} className="gap-2">
           <Plus className="h-4 w-4" />
-          Add Customer
+          {t("customers.addCustomer")}
         </Button>
       </div>
 
@@ -92,13 +122,15 @@ export default function CustomersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Orders</TableHead>
-                <TableHead>Total Spent</TableHead>
-                <TableHead>Points</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t("customers.colName")}</TableHead>
+                <TableHead>{t("customers.colPhone")}</TableHead>
+                <TableHead>{t("customers.colEmail")}</TableHead>
+                <TableHead>{t("customers.colOrders")}</TableHead>
+                <TableHead>{t("customers.colTotalSpent")}</TableHead>
+                <TableHead>{t("customers.colPoints")}</TableHead>
+                <TableHead className="text-right">
+                  {t("customers.colAction")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -106,9 +138,9 @@ export default function CustomersPage() {
                 <TableRow
                   key={c._id}
                   onClick={() => openDetails(c)}
-                  className="cursor-pointer hover:bg-blue-50/40"
+                  className="cursor-pointer hover:bg-orange-50/40"
                 >
-                  <TableCell className="font-medium text-slate-900">
+                  <TableCell className="font-medium text-[#1A1A1A]">
                     {c.name}
                   </TableCell>
                   <TableCell>{c.phone}</TableCell>
@@ -118,7 +150,9 @@ export default function CustomersPage() {
                     {formatNPR(c.totalSpent || 0)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="default">{c.loyaltyPoints || 0} pts</Badge>
+                    <Badge variant="default">
+                      {c.loyaltyPoints || 0} {t("customers.pts")}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <button
@@ -134,9 +168,9 @@ export default function CustomersPage() {
                 <TableRow>
                   <TableCell
                     colSpan={7}
-                    className="text-center py-8 text-slate-400"
+                    className="text-center py-8 text-gray-400"
                   >
-                    No customers added yet.
+                    {t("customers.empty")}
                   </TableCell>
                 </TableRow>
               )}
@@ -145,33 +179,37 @@ export default function CustomersPage() {
         </CardContent>
       </Card>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Add Customer">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("customers.addCustomer")}
+      >
         <form onSubmit={handleSave} className="space-y-4">
           <Input
             required
-            placeholder="Full Name"
+            placeholder={t("customers.fullNamePlaceholder")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <Input
             required
-            placeholder="Phone Number"
+            placeholder={t("customers.phonePlaceholder")}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
           />
           <Input
             type="email"
-            placeholder="Email (optional)"
+            placeholder={t("customers.emailPlaceholder")}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
           <Input
-            placeholder="Address (optional)"
+            placeholder={t("customers.addressPlaceholder")}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
           <Button type="submit" className="w-full">
-            Save Customer
+            {t("customers.saveCustomer")}
           </Button>
         </form>
       </Modal>
@@ -179,33 +217,37 @@ export default function CustomersPage() {
       <Modal
         open={!!selectedCustomer}
         onClose={() => setSelectedCustomer(null)}
-        title="Customer Details"
+        title={t("customers.detailsTitle")}
       >
         {selectedCustomer && (
           <div className="space-y-4 text-sm">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-4 space-y-2">
               <div className="flex justify-between">
-                <span className="font-semibold text-base text-[#172554]">
+                <span className="font-semibold text-base text-[#1A1A1A]">
                   {selectedCustomer.name}
                 </span>
                 <Badge variant="default">
-                  {selectedCustomer.loyaltyPoints || 0} pts
+                  {selectedCustomer.loyaltyPoints || 0} {t("customers.pts")}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-[#71717A]">
                 {selectedCustomer.phone}
                 {selectedCustomer.email ? ` • ${selectedCustomer.email}` : ""}
               </p>
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E5E7EB]">
                 <div>
-                  <p className="text-xs text-slate-500">Total Orders</p>
-                  <p className="font-bold text-[#172554]">
+                  <p className="text-xs text-[#71717A]">
+                    {t("customers.totalOrders")}
+                  </p>
+                  <p className="font-bold text-[#1A1A1A]">
                     {selectedCustomer.totalPurchases || 0}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Total Spent</p>
-                  <p className="font-bold text-[#172554]">
+                  <p className="text-xs text-[#71717A]">
+                    {t("customers.totalSpent")}
+                  </p>
+                  <p className="font-bold text-[#1A1A1A]">
                     {formatNPR(selectedCustomer.totalSpent || 0)}
                   </p>
                 </div>
@@ -213,33 +255,33 @@ export default function CustomersPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-700 uppercase">
-                Recent Purchase History
+              <p className="text-xs font-semibold text-gray-700 uppercase">
+                {t("customers.recentHistory")}
               </p>
               {customerSales.length > 0 ? (
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {customerSales.map((s) => (
                     <div
                       key={s._id}
-                      className="flex justify-between items-center rounded-lg border border-slate-100 px-3 py-2 text-xs"
+                      className="flex justify-between items-center rounded-lg border border-gray-100 px-3 py-2 text-xs"
                     >
                       <div>
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-[#1A1A1A]">
                           {s.invoiceNumber}
                         </p>
-                        <p className="text-slate-500">
-                          {formatDateTime(s.createdAt)}
+                        <p className="text-[#71717A]">
+                          {formatDateTime(s.createdAt, lang)}
                         </p>
                       </div>
-                      <span className="font-semibold text-[#172554]">
+                      <span className="font-semibold text-[#1A1A1A]">
                         {formatNPR(s.totalAmount)}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 py-4 text-center">
-                  No purchases recorded for this customer yet.
+                <p className="text-xs text-gray-400 py-4 text-center">
+                  {t("customers.noCustomerPurchases")}
                 </p>
               )}
             </div>

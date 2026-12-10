@@ -12,8 +12,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDate } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function AdminSubscriptionsPage() {
+  const { t, td, lang } = useTranslation();
   const [subs, setSubs] = useState<any[]>([]);
 
   useEffect(() => {
@@ -24,25 +26,27 @@ export default function AdminSubscriptionsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#172554]">Subscriptions</h1>
+      <h1 className="text-2xl font-bold text-[#1A1A1A]">
+        {t("admin.subscriptionsTitle")}
+      </h1>
       <Card>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Plan</TableHead>
-                <TableHead>Cycle</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined Date</TableHead>
-                <TableHead>End Date</TableHead>
+                <TableHead>{t("admin.colPlan")}</TableHead>
+                <TableHead>{t("admin.colCycle")}</TableHead>
+                <TableHead>{t("admin.colAmount")}</TableHead>
+                <TableHead>{t("admin.colStatus")}</TableHead>
+                <TableHead>{t("admin.colJoinedDate")}</TableHead>
+                <TableHead>{t("admin.colEndDate")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {subs.map((s) => (
                 <TableRow key={s._id}>
-                  <TableCell className="font-medium">{s.planCode}</TableCell>
-                  <TableCell>{s.billingCycle}</TableCell>
+                  <TableCell className="font-medium">{td(s.planCode)}</TableCell>
+                  <TableCell>{td(s.billingCycle)}</TableCell>
                   <TableCell>{formatNPR(s.amount)}</TableCell>
                   <TableCell>
                     <Badge
@@ -54,16 +58,16 @@ export default function AdminSubscriptionsPage() {
                           : "warning"
                       }
                     >
-                      {s.status}
+                      {td(s.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
+                  <TableCell className="text-xs text-[#71717A]">
                     {s.startDate
-                      ? formatDate(s.startDate)
-                      : formatDate(s.createdAt)}
+                      ? formatDate(s.startDate, lang)
+                      : formatDate(s.createdAt, lang)}
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
-                    {s.endDate ? formatDate(s.endDate) : "-"}
+                  <TableCell className="text-xs text-[#71717A]">
+                    {s.endDate ? formatDate(s.endDate, lang) : "-"}
                   </TableCell>
                 </TableRow>
               ))}

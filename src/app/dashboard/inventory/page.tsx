@@ -14,8 +14,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function InventoryPage() {
+  const { t, td, lang } = useTranslation();
   const [products, setProducts] = useState<any[]>([]);
   const [movements, setMovements] = useState<any[]>([]);
   const [productId, setProductId] = useState("");
@@ -60,18 +62,16 @@ export default function InventoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">
-          Inventory Management
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("inventoryManagement")}
         </h1>
-        <p className="text-sm text-slate-500">
-          Record stock in, stock out, and audit stock movements
-        </p>
+        <p className="text-sm text-[#71717A]">{t("inventorySub")}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Update Stock</CardTitle>
+            <CardTitle className="text-base">{t("updateStock")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleAdjust} className="space-y-4">
@@ -81,40 +81,40 @@ export default function InventoryPage() {
                 </p>
               )}
               <div>
-                <label className="text-xs font-medium text-slate-700">
-                  Product
+                <label className="text-xs font-medium text-gray-700">
+                  {t("product")}
                 </label>
                 <select
                   required
                   value={productId}
                   onChange={(e) => setProductId(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                  className="mt-1 flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
-                  <option value="">Select a product</option>
+                  <option value="">{t("selectProduct")}</option>
                   {products.map((p) => (
                     <option key={p._id} value={p._id}>
-                      {p.name} (Stock: {p.quantity})
+                      {p.name} ({t("stockPrefix")}: {p.quantity})
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700">
-                  Movement Type
+                <label className="text-xs font-medium text-gray-700">
+                  {t("movementType")}
                 </label>
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                  className="mt-1 flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
-                  <option value="STOCK_IN">Stock In (+)</option>
-                  <option value="STOCK_OUT">Stock Out (-)</option>
-                  <option value="ADJUSTMENT">Set Exact Quantity</option>
+                  <option value="STOCK_IN">{t("stockInPlus")}</option>
+                  <option value="STOCK_OUT">{t("stockOutMinus")}</option>
+                  <option value="ADJUSTMENT">{t("setExactQuantity")}</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700">
-                  Quantity
+                <label className="text-xs font-medium text-gray-700">
+                  {t("quantity")}
                 </label>
                 <Input
                   type="number"
@@ -125,17 +125,17 @@ export default function InventoryPage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700">
-                  Reason / Note
+                <label className="text-xs font-medium text-gray-700">
+                  {t("reasonNote")}
                 </label>
                 <Input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="e.g. New supplier delivery"
+                  placeholder={t("reasonPlaceholder")}
                 />
               </div>
               <Button type="submit" className="w-full">
-                Update Inventory
+                {t("updateInventory")}
               </Button>
             </form>
           </CardContent>
@@ -143,17 +143,19 @@ export default function InventoryPage() {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Stock Movement History</CardTitle>
+            <CardTitle className="text-base">
+              {t("stockMovementHistory")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Change</TableHead>
-                  <TableHead>New Stock</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>{t("inventory.colProduct")}</TableHead>
+                  <TableHead>{t("inventory.colType")}</TableHead>
+                  <TableHead>{t("inventory.colChange")}</TableHead>
+                  <TableHead>{t("inventory.colNewStock")}</TableHead>
+                  <TableHead>{t("inventory.colDate")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -163,7 +165,7 @@ export default function InventoryPage() {
                       {m.productName}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{m.type}</Badge>
+                      <Badge variant="secondary">{td(m.type)}</Badge>
                     </TableCell>
                     <TableCell
                       className={
@@ -177,8 +179,8 @@ export default function InventoryPage() {
                         : m.quantityChange}
                     </TableCell>
                     <TableCell>{m.newStock}</TableCell>
-                    <TableCell className="text-xs text-slate-500">
-                      {formatDateTime(m.createdAt)}
+                    <TableCell className="text-xs text-[#71717A]">
+                      {formatDateTime(m.createdAt, lang)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -186,9 +188,9 @@ export default function InventoryPage() {
                   <TableRow>
                     <TableCell
                       colSpan={5}
-                      className="text-center py-8 text-slate-400"
+                      className="text-center py-8 text-gray-400"
                     >
-                      No stock movements recorded yet.
+                      {t("noStockMovements")}
                     </TableCell>
                   </TableRow>
                 )}

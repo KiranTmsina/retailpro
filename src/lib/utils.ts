@@ -12,20 +12,28 @@ export function formatNPR(amount: number): string {
   }).format(amount)}`;
 }
 
-export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString("en-US", {
+export function formatDate(
+  date: string | Date,
+  lang: "en" | "ne" = "en"
+): string {
+  const locale = lang === "ne" ? "ne-NP" : "en-US";
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  });
+  }).format(new Date(date));
 }
 
-export function formatDateTime(date: string | Date): string {
-  return new Date(date).toLocaleString("en-US", {
+export function formatDateTime(
+  date: string | Date,
+  lang: "en" | "ne" = "en"
+): string {
+  const locale = lang === "ne" ? "ne-NP" : "en-US";
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  });
+  }).format(new Date(date));
 }

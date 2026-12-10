@@ -5,25 +5,25 @@ import { ShieldCheck, Store, Zap } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F7F8]">
       <PublicNavbar />
       <main className="flex-1 py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-3">
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#172554]">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#1A1A1A]">
               About RetailPro
             </h1>
-            <p className="text-slate-600 max-w-2xl mx-auto">
+            <p className="text-[#71717A] max-w-2xl mx-auto">
               Empowering retail businesses in Nepal with a modern, affordable,
               and secure multi-tenant SaaS management platform.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 space-y-4 shadow-xs">
-            <h2 className="text-xl font-semibold text-[#172554]">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-8 space-y-4 shadow-xs">
+            <h2 className="text-xl font-semibold text-[#1A1A1A]">
               Our Mission
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#71717A] leading-relaxed">
               RetailPro was designed to bridge the gap between complex enterprise
               ERP systems and manual paper-based shopkeeping. Built as a TU BCA
               6th Semester final-year project, it demonstrates production-grade
@@ -54,11 +54,11 @@ export default function AboutPage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-slate-200 bg-white p-6"
+                  className="rounded-xl border border-[#E5E7EB] bg-white p-6"
                 >
-                  <Icon className="h-6 w-6 text-[#2563EB] mb-3" />
-                  <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                  <p className="mt-1 text-sm text-slate-600">{item.desc}</p>
+                  <Icon className="h-6 w-6 text-[#FF4B26] mb-3" />
+                  <h3 className="font-semibold text-[#1A1A1A]">{item.title}</h3>
+                  <p className="mt-1 text-sm text-[#71717A]">{item.desc}</p>
                 </div>
               );
             })}

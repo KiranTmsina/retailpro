@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-function createTransporter() {
+export function createTransporter() {
   const user = process.env.EMAIL_USER?.trim();
   const pass = process.env.EMAIL_PASS?.replace(/\s+/g, "").trim();
 
@@ -34,7 +34,8 @@ export interface MailResult {
 async function sendMail(
   to: string,
   subject: string,
-  html: string
+  html: string,
+  options?: { from?: string; replyTo?: string }
 ): Promise<MailResult> {
   const transporter = createTransporter();
   if (!transporter) {
@@ -43,11 +44,12 @@ async function sendMail(
     return { sent: false, error: msg };
   }
 
-  const from = process.env.EMAIL_FROM || process.env.EMAIL_USER;
+  const from = options?.from || process.env.EMAIL_FROM || process.env.EMAIL_USER;
   try {
     await transporter.sendMail({
       from,
       to,
+      ...(options?.replyTo ? { replyTo: options.replyTo } : {}),
       subject,
       html,
     });
@@ -69,10 +71,10 @@ export async function sendVerificationOTPEmail(
     "Your RetailPro Email Verification OTP",
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Verify Your Email, ${name}</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Verify Your Email, ${name}</h2>
       <p style="color: #475569; line-height: 1.6;">Use the following 6-digit One-Time Password (OTP) to verify your RetailPro business account:</p>
-      <div style="margin: 24px 0; padding: 16px; background-color: #F8FAFC; border: 1px dashed #2563EB; border-radius: 10px; text-align: center;">
-        <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #172554;">${otp}</span>
+      <div style="margin: 24px 0; padding: 16px; background-color: #F7F7F8; border: 1px dashed #FF4B26; border-radius: 10px; text-align: center;">
+        <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #1A1A1A;">${otp}</span>
       </div>
       <p style="color: #64748b; font-size: 13px;">This OTP expires in 15 minutes. If you did not register for RetailPro, please ignore this email.</p>
     </div>
@@ -90,10 +92,10 @@ export async function sendPasswordResetOTPEmail(
     "Your RetailPro Password Reset OTP",
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Password Reset OTP</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Password Reset OTP</h2>
       <p style="color: #475569; line-height: 1.6;">Hi ${name}, use the following 6-digit OTP to reset your RetailPro Owner password:</p>
-      <div style="margin: 24px 0; padding: 16px; background-color: #F8FAFC; border: 1px dashed #2563EB; border-radius: 10px; text-align: center;">
-        <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #172554;">${otp}</span>
+      <div style="margin: 24px 0; padding: 16px; background-color: #F7F7F8; border: 1px dashed #FF4B26; border-radius: 10px; text-align: center;">
+        <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #1A1A1A;">${otp}</span>
       </div>
       <p style="color: #64748b; font-size: 13px;">This single-use OTP expires in 15 minutes. If you did not request a password reset, please ignore this email.</p>
     </div>
@@ -101,36 +103,46 @@ export async function sendPasswordResetOTPEmail(
   );
 }
 
-export async function sendVerificationEmail(to: string, name: string, token: string) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const verifyUrl = `${appUrl}/api/auth/verify-email?token=${token}`;
+export async function sendVerificationEmail(
+  to: string,
+  name: string,
+  token: string,
+  origin = ""
+) {
+  const baseUrl = origin.replace(/\/+$/, "");
+  const verifyUrl = `${baseUrl}/api/auth/verify-email?token=${token}`;
 
   await sendMail(
     to,
     "Verify your RetailPro account",
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Welcome to RetailPro, ${name}!</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Welcome to RetailPro, ${name}!</h2>
       <p style="color: #475569; line-height: 1.6;">Please verify your email address to activate your RetailPro account and access your business dashboard.</p>
-      <a href="${verifyUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #2563EB; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">Verify Email Address</a>
+      <a href="${verifyUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #FF4B26; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">Verify Email Address</a>
       <p style="color: #64748b; font-size: 13px;">This link expires in 24 hours. If you did not create an account, you can ignore this email.</p>
     </div>
     `
   );
 }
 
-export async function sendPasswordResetEmail(to: string, name: string, token: string) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const resetUrl = `${appUrl}/reset-password?token=${token}`;
+export async function sendPasswordResetEmail(
+  to: string,
+  name: string,
+  token: string,
+  origin = ""
+) {
+  const baseUrl = origin.replace(/\/+$/, "");
+  const resetUrl = `${baseUrl}/reset-password?token=${token}`;
 
   await sendMail(
     to,
     "Reset your RetailPro password",
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Password Reset Request</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Password Reset Request</h2>
       <p style="color: #475569; line-height: 1.6;">Hi ${name}, we received a request to reset your RetailPro password.</p>
-      <a href="${resetUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #2563EB; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">Reset Password</a>
+      <a href="${resetUrl}" style="display: inline-block; margin: 20px 0; padding: 12px 24px; background-color: #FF4B26; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">Reset Password</a>
       <p style="color: #64748b; font-size: 13px;">This single-use link expires in 1 hour. If you did not request a password reset, please ignore this email.</p>
     </div>
     `
@@ -149,7 +161,7 @@ export async function sendPaymentConfirmationEmail(
     `Payment Confirmed - RetailPro ${planName} Plan`,
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Payment Confirmed</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Payment Confirmed</h2>
       <p style="color: #475569; line-height: 1.6;">Hi ${name}, your eSewa payment of <strong>NPR ${amount.toLocaleString()}</strong> for the <strong>${planName}</strong> plan has been verified.</p>
       <p style="color: #475569; font-size: 14px;">Transaction ID: <code>${transactionId}</code></p>
       <p style="color: #16A34A; font-weight: 600; margin-top: 16px;">Your subscription is now Active.</p>
@@ -169,7 +181,7 @@ export async function sendSubscriptionExpiryReminderEmail(
     `Subscription Expiry Reminder - RetailPro`,
     `
     <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <h2 style="color: #172554; margin-bottom: 12px;">Subscription Expiring Soon</h2>
+      <h2 style="color: #1A1A1A; margin-bottom: 12px;">Subscription Expiring Soon</h2>
       <p style="color: #475569; line-height: 1.6;">Hi ${name}, your <strong>${planName}</strong> subscription is scheduled to expire on <strong>${expiryDate}</strong>.</p>
       <p style="color: #475569;">Renew your plan in the RetailPro dashboard to avoid any interruption to your POS and inventory operations.</p>
     </div>

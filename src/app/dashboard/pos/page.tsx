@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { formatNPR, formatDateTime } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 interface Product {
   _id: string;
@@ -46,6 +47,7 @@ interface CartItem {
 }
 
 export default function POSPage() {
+  const { t } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useState("");
@@ -59,6 +61,7 @@ export default function POSPage() {
   const [completedSale, setCompletedSale] = useState<any>(null);
 
   // Quick Add Customer Modal
+  const [customersEnabled, setCustomersEnabled] = useState(true);
   const [quickCustOpen, setQuickCustOpen] = useState(false);
   const [quickCust, setQuickCust] = useState({ name: "", phone: "", email: "" });
 
@@ -68,9 +71,15 @@ export default function POSPage() {
       fetch("/api/customers", { cache: "no-store" }),
     ]);
     const prodData = await prodRes.json();
-    const custData = await custRes.json();
     setProducts(prodData.products || []);
-    setCustomers(custData.customers || []);
+    if (custRes.ok) {
+      const custData = await custRes.json();
+      setCustomers(custData.customers || []);
+      setCustomersEnabled(true);
+    } else {
+      setCustomers([]);
+      setCustomersEnabled(false);
+    }
   };
 
   useEffect(() => {
@@ -218,9 +227,9 @@ export default function POSPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between no-print">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">POS Billing</h1>
-          <p className="text-sm text-slate-500">
-            Search or scan barcode to add items to cart
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("posBilling")}</h1>
+          <p className="text-sm text-[#71717A]">
+            {t("posSub")}
           </p>
         </div>
       </div>
@@ -235,11 +244,11 @@ export default function POSPage() {
         {/* Product Grid */}
         <div className="lg:col-span-7 space-y-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name, SKU, or barcode..."
+              placeholder={t("searchProductsPlaceholder")}
               className="pl-10 bg-white"
             />
           </div>
@@ -250,10 +259,10 @@ export default function POSPage() {
                 key={product._id}
                 onClick={() => addToCart(product)}
                 disabled={product.quantity <= 0}
-                className="text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-[#2563EB] hover:shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                className="text-left rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-[#FF4B26] hover:shadow-xs transition-all disabled:opacity-50 cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold text-sm text-slate-900 line-clamp-1">
+                  <p className="font-semibold text-sm text-[#1A1A1A] line-clamp-1">
                     {product.name}
                   </p>
                   <Badge
@@ -264,18 +273,18 @@ export default function POSPage() {
                     {product.unit ? ` ${product.unit}` : ""}
                   </Badge>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#71717A] mt-1">
                   SKU: {product.sku}
                   {product.taxPercent ? ` • Tax ${product.taxPercent}%` : ""}
                 </p>
-                <p className="text-base font-bold text-[#2563EB] mt-3">
+                <p className="text-base font-bold text-[#FF4B26] mt-3">
                   {formatNPR(product.sellingPrice)}
                   {product.unit ? ` / ${product.unit}` : ""}
                 </p>
               </button>
             ))}
             {filteredProducts.length === 0 && (
-              <div className="col-span-full py-12 text-center text-sm text-slate-400">
+              <div className="col-span-full py-12 text-center text-sm text-gray-400">
                 No matching products found.
               </div>
             )}
@@ -284,10 +293,10 @@ export default function POSPage() {
 
         {/* Cart & Checkout */}
         <Card className="lg:col-span-5 flex flex-col">
-          <CardHeader className="border-b border-slate-100">
+          <CardHeader className="border-b border-gray-100">
             <CardTitle className="text-base flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4 text-[#2563EB]" />
-              Current Bill ({cart.length} items)
+              <ShoppingCart className="h-4 w-4 text-[#FF4B26]" />
+              {t("currentBill")} ({cart.length} items)
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-5">
@@ -295,13 +304,13 @@ export default function POSPage() {
               {cart.map((item) => (
                 <div
                   key={item.productId}
-                  className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5"
+                  className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
+                    <p className="text-sm font-medium text-[#1A1A1A] truncate">
                       {item.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#71717A]">
                       {formatNPR(item.price)} x {item.quantity}
                       {item.taxPercent > 0 ? ` (+${item.taxPercent}% tax)` : ""}
                     </p>
@@ -309,7 +318,7 @@ export default function POSPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => updateQty(item.productId, -1)}
-                      className="h-7 w-7 rounded-md border border-slate-200 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] flex items-center justify-center hover:bg-gray-100 cursor-pointer"
                     >
                       <Minus className="h-3 w-3" />
                     </button>
@@ -318,7 +327,7 @@ export default function POSPage() {
                     </span>
                     <button
                       onClick={() => updateQty(item.productId, 1)}
-                      className="h-7 w-7 rounded-md border border-slate-200 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] flex items-center justify-center hover:bg-gray-100 cursor-pointer"
                     >
                       <Plus className="h-3 w-3" />
                     </button>
@@ -332,23 +341,23 @@ export default function POSPage() {
                 </div>
               ))}
               {cart.length === 0 && (
-                <p className="text-sm text-slate-400 text-center py-8">
+                <p className="text-sm text-gray-400 text-center py-8">
                   Cart is empty. Click a product to add.
                 </p>
               )}
             </div>
 
-            <div className="space-y-3 border-t border-slate-200 pt-4">
+            <div className="space-y-3 border-t border-[#E5E7EB] pt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-600">
+                  <label className="text-xs font-medium text-[#71717A]">
                     Customer
                   </label>
                   <div className="mt-1 flex items-center gap-1.5">
                     <select
                       value={customerId}
                       onChange={(e) => setCustomerId(e.target.value)}
-                      className="flex h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                      className="flex h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs"
                     >
                       <option value="">Walk-in Customer</option>
                       {customers.map((c) => (
@@ -357,27 +366,29 @@ export default function POSPage() {
                         </option>
                       ))}
                     </select>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      onClick={() => setQuickCustOpen(true)}
-                      title="Quick Add Customer"
-                      className="h-9 w-9 shrink-0"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
+                    {customersEnabled && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        onClick={() => setQuickCustOpen(true)}
+                        title="Quick Add Customer"
+                        className="h-9 w-9 shrink-0"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-600">
-                    Payment Method
+                  <label className="text-xs font-medium text-[#71717A]">
+                    {t("paymentMethod")}
                   </label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="mt-1 flex h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                    className="mt-1 flex h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs"
                   >
                     <option value="CASH">Cash</option>
                     <option value="ESEWA">eSewa</option>
@@ -388,8 +399,8 @@ export default function POSPage() {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-600">
-                  Discount (NPR)
+                <label className="text-xs font-medium text-[#71717A]">
+                  {t("discountNpr")}
                 </label>
                 <Input
                   type="number"
@@ -401,13 +412,13 @@ export default function POSPage() {
               </div>
 
               {selectedCustomer && availablePoints > 0 && (
-                <label className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2 text-xs cursor-pointer">
-                  <span className="flex items-center gap-2 font-medium text-[#172554]">
+                <label className="flex items-center justify-between rounded-lg border border-orange-200 bg-orange-50/50 px-3 py-2 text-xs cursor-pointer">
+                  <span className="flex items-center gap-2 font-medium text-[#1A1A1A]">
                     <input
                       type="checkbox"
                       checked={usePoints}
                       onChange={(e) => setUsePoints(e.target.checked)}
-                      className="rounded border-slate-300 text-[#2563EB]"
+                      className="rounded border-gray-300 text-[#FF4B26]"
                     />
                     Redeem Loyalty Points
                   </span>
@@ -416,16 +427,16 @@ export default function POSPage() {
               )}
 
               <div className="space-y-1.5 text-sm pt-2">
-                <div className="flex justify-between text-slate-600">
-                  <span>Subtotal</span>
+                <div className="flex justify-between text-[#71717A]">
+                  <span>{t("subtotal")}</span>
                   <span>{formatNPR(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Item Taxes</span>
+                <div className="flex justify-between text-[#71717A]">
+                  <span>{t("itemTaxes")}</span>
                   <span>{formatNPR(taxAmount)}</span>
                 </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Discount</span>
+                <div className="flex justify-between text-[#71717A]">
+                  <span>{t("discount")}</span>
                   <span>- {formatNPR(discount)}</span>
                 </div>
                 {pointsRedeemed > 0 && (
@@ -434,8 +445,8 @@ export default function POSPage() {
                     <span>- {formatNPR(pointsRedeemed)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-bold text-[#172554] border-t border-slate-200 pt-2">
-                  <span>Total</span>
+                <div className="flex justify-between text-base font-bold text-[#1A1A1A] border-t border-[#E5E7EB] pt-2">
+                  <span>{t("total")}</span>
                   <span>{formatNPR(totalAmount)}</span>
                 </div>
               </div>
@@ -448,7 +459,7 @@ export default function POSPage() {
               >
                 {loading
                   ? "Processing..."
-                  : `Complete Sale (${formatNPR(totalAmount)})`}
+                  : `${t("completeSale")} (${formatNPR(totalAmount)})`}
               </Button>
             </div>
           </CardContent>
@@ -463,7 +474,7 @@ export default function POSPage() {
       >
         <form onSubmit={handleQuickAddCustomer} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-slate-700">
+            <label className="text-xs font-medium text-gray-700">
               Customer Name
             </label>
             <Input
@@ -476,7 +487,7 @@ export default function POSPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700">
+            <label className="text-xs font-medium text-gray-700">
               Phone Number
             </label>
             <Input
@@ -489,7 +500,7 @@ export default function POSPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700">
+            <label className="text-xs font-medium text-gray-700">
               Email (Optional)
             </label>
             <Input
@@ -520,19 +531,19 @@ export default function POSPage() {
               <span>Invoice generated &amp; inventory updated</span>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4 space-y-3 text-sm">
-              <div className="flex justify-between border-b border-slate-100 pb-2">
+            <div className="rounded-xl border border-[#E5E7EB] p-4 space-y-3 text-sm">
+              <div className="flex justify-between border-b border-gray-100 pb-2">
                 <div>
-                  <p className="font-bold text-[#172554]">
+                  <p className="font-bold text-[#1A1A1A]">
                     {completedSale.invoiceNumber}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#71717A]">
                     {formatDateTime(completedSale.createdAt)}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="font-medium">{completedSale.customerName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#71717A]">
                     {completedSale.paymentMethod}
                   </p>
                 </div>
@@ -550,12 +561,12 @@ export default function POSPage() {
               </div>
 
               {completedSale.pointsEarned > 0 && (
-                <p className="text-xs text-[#2563EB]">
+                <p className="text-xs text-[#FF4B26]">
                   +{completedSale.pointsEarned} loyalty points earned
                 </p>
               )}
 
-              <div className="border-t border-slate-200 pt-2 flex justify-between font-bold text-[#172554]">
+              <div className="border-t border-[#E5E7EB] pt-2 flex justify-between font-bold text-[#1A1A1A]">
                 <span>Total Paid</span>
                 <span>{formatNPR(completedSale.totalAmount)}</span>
               </div>

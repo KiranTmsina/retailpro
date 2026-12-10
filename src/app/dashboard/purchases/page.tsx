@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 interface OrderCartItem {
   productId: string;
@@ -24,6 +25,7 @@ interface OrderCartItem {
 }
 
 export default function PurchasesPage() {
+  const { t, lang } = useTranslation();
   const [purchases, setPurchases] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);
@@ -44,7 +46,7 @@ export default function PurchasesPage() {
     ]);
     setPurchases((await purRes.json()).purchases || []);
     setProducts((await prodRes.json()).products || []);
-    setSuppliers((await supRes.json()).suppliers || []);
+    setSuppliers(supRes.ok ? (await supRes.json()).suppliers || [] : []);
   };
 
   useEffect(() => {
@@ -131,16 +133,18 @@ export default function PurchasesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">Purchases</h1>
-        <p className="text-sm text-slate-500">
-          Create multi-item purchase orders and automatically restock inventory
-        </p>
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("purchases.title")}
+        </h1>
+        <p className="text-sm text-[#71717A]">{t("purchases.subtitle")}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle className="text-base">New Purchase Order</CardTitle>
+            <CardTitle className="text-base">
+              {t("purchases.newOrder")}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -151,15 +155,15 @@ export default function PurchasesPage() {
               )}
 
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">
-                  Supplier
+                <label className="text-xs font-medium text-gray-700 block mb-1">
+                  {t("purchases.supplier")}
                 </label>
                 <select
                   value={supplierId}
                   onChange={(e) => setSupplierId(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                  className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
-                  <option value="">Direct Supplier</option>
+                  <option value="">{t("purchases.directSupplier")}</option>
                   {suppliers.map((s) => (
                     <option key={s._id} value={s._id}>
                       {s.name} ({s.company})
@@ -168,23 +172,23 @@ export default function PurchasesPage() {
                 </select>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-                <p className="text-xs font-semibold text-slate-700">
-                  Add Items to Order
+              <div className="rounded-xl border border-[#E5E7EB] bg-gray-50/70 p-3.5 space-y-3">
+                <p className="text-xs font-semibold text-gray-700">
+                  {t("purchases.addItemsToOrder")}
                 </p>
                 <div>
-                  <label className="text-xs font-medium text-slate-600 block mb-1">
-                    Product
+                  <label className="text-xs font-medium text-[#71717A] block mb-1">
+                    {t("purchases.product")}
                   </label>
                   <select
                     value={selectedProductId}
                     onChange={(e) => handleProductSelect(e.target.value)}
-                    className="flex h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    className="flex h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                   >
-                    <option value="">Select Product</option>
+                    <option value="">{t("purchases.selectProduct")}</option>
                     {products.map((p) => (
                       <option key={p._id} value={p._id}>
-                        {p.name} (Stock: {p.quantity})
+                        {p.name} ({t("inventory.stockPrefix")}: {p.quantity})
                       </option>
                     ))}
                   </select>
@@ -192,8 +196,8 @@ export default function PurchasesPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-medium text-slate-600 block mb-1">
-                      Quantity
+                    <label className="text-xs font-medium text-[#71717A] block mb-1">
+                      {t("purchases.quantity")}
                     </label>
                     <Input
                       type="number"
@@ -204,8 +208,8 @@ export default function PurchasesPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-slate-600 block mb-1">
-                      Cost Price (NPR)
+                    <label className="text-xs font-medium text-[#71717A] block mb-1">
+                      {t("purchases.costPriceNpr")}
                     </label>
                     <Input
                       type="number"
@@ -224,30 +228,31 @@ export default function PurchasesPage() {
                   className="w-full gap-1.5"
                 >
                   <Plus className="h-4 w-4" />
-                  Add to Order
+                  {t("purchases.addToOrder")}
                 </Button>
               </div>
 
               {orderItems.length > 0 && (
-                <div className="space-y-2 border-t border-slate-200 pt-3">
-                  <p className="text-xs font-semibold text-slate-700">
-                    Order Cart ({orderItems.length} items)
+                <div className="space-y-2 border-t border-[#E5E7EB] pt-3">
+                  <p className="text-xs font-semibold text-gray-700">
+                    {t("purchases.orderCart")} ({orderItems.length}{" "}
+                    {t("common.items")})
                   </p>
                   {orderItems.map((item) => (
                     <div
                       key={item.productId}
-                      className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 py-2"
+                      className="flex items-center justify-between text-xs bg-[#F7F7F8] rounded-lg px-3 py-2"
                     >
                       <div>
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-[#1A1A1A]">
                           {item.name}
                         </p>
-                        <p className="text-slate-500">
+                        <p className="text-[#71717A]">
                           {item.quantity} x {formatNPR(item.costPrice)}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#172554]">
+                        <span className="font-semibold text-[#1A1A1A]">
                           {formatNPR(item.quantity * item.costPrice)}
                         </span>
                         <button
@@ -260,8 +265,8 @@ export default function PurchasesPage() {
                       </div>
                     </div>
                   ))}
-                  <div className="flex justify-between text-sm font-bold text-[#172554] pt-2">
-                    <span>Order Total</span>
+                  <div className="flex justify-between text-sm font-bold text-[#1A1A1A] pt-2">
+                    <span>{t("purchases.orderTotal")}</span>
                     <span>{formatNPR(orderTotal)}</span>
                   </div>
                 </div>
@@ -272,7 +277,7 @@ export default function PurchasesPage() {
                 disabled={orderItems.length === 0}
                 className="w-full"
               >
-                Submit Purchase Order
+                {t("purchases.submitOrder")}
               </Button>
             </form>
           </CardContent>
@@ -280,33 +285,39 @@ export default function PurchasesPage() {
 
         <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle className="text-base">Purchase History</CardTitle>
+            <CardTitle className="text-base">
+              {t("purchases.history")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Ref #</TableHead>
-                  <TableHead>Supplier</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Details</TableHead>
+                  <TableHead>{t("purchases.colRef")}</TableHead>
+                  <TableHead>{t("purchases.colSupplier")}</TableHead>
+                  <TableHead>{t("purchases.colItems")}</TableHead>
+                  <TableHead>{t("purchases.colTotal")}</TableHead>
+                  <TableHead>{t("purchases.colDate")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("purchases.colDetails")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {purchases.map((p) => (
                   <TableRow key={p._id}>
-                    <TableCell className="font-medium text-[#172554]">
+                    <TableCell className="font-medium text-[#1A1A1A]">
                       {p.refNumber || p.referenceNumber}
                     </TableCell>
                     <TableCell>{p.supplierName}</TableCell>
-                    <TableCell>{p.items?.length || 0} items</TableCell>
+                    <TableCell>
+                      {p.items?.length || 0} {t("common.items")}
+                    </TableCell>
                     <TableCell className="font-semibold">
                       {formatNPR(p.totalAmount)}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">
-                      {formatDateTime(p.createdAt)}
+                    <TableCell className="text-xs text-[#71717A]">
+                      {formatDateTime(p.createdAt, lang)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -316,7 +327,7 @@ export default function PurchasesPage() {
                         className="gap-1.5"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        View Details
+                        {t("purchases.viewDetails")}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -325,9 +336,9 @@ export default function PurchasesPage() {
                   <TableRow>
                     <TableCell
                       colSpan={6}
-                      className="text-center py-8 text-slate-400"
+                      className="text-center py-8 text-gray-400"
                     >
-                      No purchases recorded yet.
+                      {t("purchases.empty")}
                     </TableCell>
                   </TableRow>
                 )}
@@ -340,55 +351,59 @@ export default function PurchasesPage() {
       <Modal
         open={!!viewingPurchase}
         onClose={() => setViewingPurchase(null)}
-        title="Purchase Order Details"
+        title={t("purchases.modalTitle")}
       >
         {viewingPurchase && (
           <div className="space-y-4 text-sm">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-4 space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-slate-500">Reference #</span>
-                <span className="font-semibold text-[#172554]">
+                <span className="text-[#71717A]">
+                  {t("purchases.referenceNumber")}
+                </span>
+                <span className="font-semibold text-[#1A1A1A]">
                   {viewingPurchase.refNumber || viewingPurchase.referenceNumber}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Supplier</span>
-                <span className="font-medium text-slate-900">
+                <span className="text-[#71717A]">
+                  {t("purchases.supplier")}
+                </span>
+                <span className="font-medium text-[#1A1A1A]">
                   {viewingPurchase.supplierName}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Date</span>
-                <span className="text-xs text-slate-600">
-                  {formatDateTime(viewingPurchase.createdAt)}
+                <span className="text-[#71717A]">{t("common.date")}</span>
+                <span className="text-xs text-[#71717A]">
+                  {formatDateTime(viewingPurchase.createdAt, lang)}
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-700 uppercase">
+              <p className="text-xs font-semibold text-gray-700 uppercase">
                 Purchased Items
               </p>
               {viewingPurchase.items?.map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className="flex justify-between items-center border-b border-slate-100 pb-2 text-xs"
+                  className="flex justify-between items-center border-b border-gray-100 pb-2 text-xs"
                 >
                   <div>
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-[#1A1A1A]">
                       {item.name || item.productName}
                     </p>
-                    <p className="text-slate-500">
+                    <p className="text-[#71717A]">
                       {item.quantity} x{" "}
                       {formatNPR(item.costPrice ?? item.unitCost ?? 0)}
                     </p>
                   </div>
-                  <span className="font-semibold text-[#172554]">
+                  <span className="font-semibold text-[#1A1A1A]">
                     {formatNPR(item.total)}
                   </span>
                 </div>
               ))}
-              <div className="flex justify-between font-bold text-[#172554] pt-2">
+              <div className="flex justify-between font-bold text-[#1A1A1A] pt-2">
                 <span>Total Amount</span>
                 <span>{formatNPR(viewingPurchase.totalAmount)}</span>
               </div>

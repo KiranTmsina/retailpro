@@ -6,7 +6,15 @@ import { ensureSeeded } from "@/lib/seed";
 import { Subscription } from "@/models/Subscription";
 import { SubscriptionPlan } from "@/models/SubscriptionPlan";
 import { Payment } from "@/models/Payment";
-import { generateEsewaSignature, getEsewaConfig } from "@/lib/esewa";
+import {
+  generateEsewaSignature,
+  getAppBaseUrl,
+  getEsewaConfig,
+} from "@/lib/esewa";
+import { withSyncedPlanFeatures } from "@/lib/plans";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   const { ctx, error } = await requireShopAuth();
@@ -26,7 +34,18 @@ export async function GET() {
       .lean(),
   ]);
 
-  return NextResponse.json({ plans, currentSubscription, payments });
+  return NextResponse.json(
+    {
+      plans: plans.map(withSyncedPlanFeatures),
+      currentSubscription,
+      payments,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -49,7 +68,9 @@ export async function POST(req: NextRequest) {
     }
 
     const amount =
-      cycle === "YEARLY" ? plan.monthlyPrice * 10 : plan.monthlyPrice;
+      cycle === "YEARLY"
+        ? plan.yearlyPrice ?? plan.monthlyPrice * 10
+        : plan.monthlyPrice;
     const transactionUuid = `RP-${Date.now()}-${crypto
       .randomBytes(4)
       .toString("hex")}`;
@@ -73,7 +94,11 @@ export async function POST(req: NextRequest) {
     });
 
     const config = getEsewaConfig();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const originHeader = req.headers.get("origin")?.trim().replace(/\/+$/, "");
+    const origin =
+      originHeader && !originHeader.includes("0.0.0.0")
+        ? originHeader
+        : getAppBaseUrl(req);
     const totalAmountStr = amount.toString();
     const signature = generateEsewaSignature(
       totalAmountStr,
@@ -91,8 +116,8 @@ export async function POST(req: NextRequest) {
         product_code: config.merchantCode,
         product_service_charge: "0",
         product_delivery_charge: "0",
-        success_url: `${appUrl}/api/payments/esewa/verify`,
-        failure_url: `${appUrl}/api/payments/esewa/failure?uuid=${transactionUuid}`,
+        success_url: `${origin}/api/payments/esewa/verify`,
+        failure_url: `${origin}/api/payments/esewa/failure?uuid=${transactionUuid}`,
         signed_field_names: "total_amount,transaction_uuid,product_code",
         signature,
       },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import { requireShopAuth } from "@/lib/tenant";
+import { getActiveBusinessPlan, requireShopAuth } from "@/lib/tenant";
+import { hasFeatureAccess } from "@/lib/plans";
 import { connectDB } from "@/lib/db";
 import { Sale } from "@/models/Sale";
 import { Expense } from "@/models/Expense";
@@ -9,6 +10,21 @@ import { Purchase } from "@/models/Purchase";
 export async function GET(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const { planCode } = await getActiveBusinessPlan(ctx.businessId);
+  const advancedReports = hasFeatureAccess(planCode, "ADVANCED_REPORTS");
+  const reportExports = hasFeatureAccess(planCode, "REPORT_EXPORTS");
+
+  if (req.nextUrl.searchParams.get("export") === "true" && !reportExports) {
+    return NextResponse.json(
+      {
+        error: "Report exports are available on the Premium Plan. Upgrade to unlock CSV & PDF exports.",
+        upgradeRequired: true,
+        requiredPlan: "PREMIUM",
+      },
+      { status: 403 }
+    );
+  }
 
   const startDate = req.nextUrl.searchParams.get("startDate");
   const endDate = req.nextUrl.searchParams.get("endDate");
@@ -54,12 +70,21 @@ export async function GET(req: NextRequest) {
   ]);
 
   const totalRevenue = sales.reduce((s, x) => s + x.totalAmount, 0);
-  const totalCost = sales.reduce((s, x) => s + x.totalCost, 0);
-  const grossProfit = totalRevenue - totalCost;
-  const totalExpenses = expenses.reduce((s, x) => s + x.amount, 0);
-  const netProfit = grossProfit - totalExpenses;
+  const totalCost = advancedReports
+    ? sales.reduce((s, x) => s + x.totalCost, 0)
+    : 0;
+  const grossProfit = advancedReports ? totalRevenue - totalCost : 0;
+  const totalExpenses = advancedReports
+    ? expenses.reduce((s, x) => s + x.amount, 0)
+    : 0;
+  const netProfit = advancedReports ? grossProfit - totalExpenses : 0;
 
   return NextResponse.json({
+    access: {
+      planCode,
+      advancedReports,
+      reportExports,
+    },
     summary: {
       totalRevenue,
       totalCost,
@@ -71,6 +96,6 @@ export async function GET(req: NextRequest) {
     },
     paymentBreakdown,
     sales,
-    expenses,
+    expenses: advancedReports ? expenses : [],
   });
 }

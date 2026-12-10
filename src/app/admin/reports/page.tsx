@@ -13,8 +13,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function AdminReportsPage() {
+  const { t, td, lang } = useTranslation();
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,10 +47,10 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">Tenant Reports</h1>
-        <p className="text-sm text-slate-500">
-          Review and resolve support issues submitted by tenant businesses
-        </p>
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("tenantReports")}
+        </h1>
+        <p className="text-sm text-[#71717A]">{t("tenantReportsSub")}</p>
       </div>
 
       <Card>
@@ -56,32 +58,32 @@ export default function AdminReportsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tenant Name</TableHead>
-                <TableHead>Subject</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t("tenantName")}</TableHead>
+                <TableHead>{t("subject")}</TableHead>
+                <TableHead>{t("message")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead className="text-right">{t("action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {reports.map((r) => (
                 <TableRow key={r._id}>
-                  <TableCell className="font-medium text-[#172554]">
+                  <TableCell className="font-medium text-[#1A1A1A]">
                     {r.tenantName}
                   </TableCell>
                   <TableCell className="font-medium">{r.subject}</TableCell>
-                  <TableCell className="max-w-xs truncate text-slate-600">
+                  <TableCell className="max-w-xs truncate text-[#71717A]">
                     {r.message}
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500 whitespace-nowrap">
-                    {formatDateTime(r.createdAt)}
+                  <TableCell className="text-xs text-[#71717A] whitespace-nowrap">
+                    {formatDateTime(r.createdAt, lang)}
                   </TableCell>
                   <TableCell>
                     <Badge
                       variant={r.status === "RESOLVED" ? "success" : "warning"}
                     >
-                      {r.status}
+                      {td(r.status)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
@@ -91,10 +93,12 @@ export default function AdminReportsPage() {
                         variant="outline"
                         onClick={() => markResolved(r._id)}
                       >
-                        Mark Resolved
+                        {t("markResolved")}
                       </Button>
                     ) : (
-                      <span className="text-xs text-slate-400">Resolved</span>
+                      <span className="text-xs text-gray-400">
+                        {t("resolved")}
+                      </span>
                     )}
                   </TableCell>
                 </TableRow>
@@ -103,9 +107,9 @@ export default function AdminReportsPage() {
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="text-center py-10 text-slate-400"
+                    className="text-center py-10 text-gray-400"
                   >
-                    No tenant reports submitted yet.
+                    {t("noTenantReports")}
                   </TableCell>
                 </TableRow>
               )}

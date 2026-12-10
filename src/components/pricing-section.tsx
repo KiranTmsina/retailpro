@@ -66,7 +66,7 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
   const [plans, setPlans] = useState(defaultPlans);
 
   useEffect(() => {
-    fetch("/api/plans")
+    fetch("/api/plans", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.plans?.length) {
@@ -79,7 +79,7 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
                 id: dbPlan.code,
                 name: dbPlan.name || fallback.name,
                 monthlyPrice: dbPlan.monthlyPrice,
-                yearlyPrice: dbPlan.monthlyPrice * 10,
+                yearlyPrice: dbPlan.yearlyPrice ?? dbPlan.monthlyPrice * 10,
                 description: fallback.description,
                 popular: dbPlan.code === "STANDARD",
                 features:
@@ -102,7 +102,7 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
             "inline-flex items-center rounded-full p-1 border",
             darkHeader
               ? "bg-white/10 border-white/20"
-              : "bg-slate-100 border-slate-200"
+              : "bg-gray-100 border-[#E5E7EB]"
           )}
         >
           <button
@@ -111,10 +111,10 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
             className={cn(
               "rounded-full px-5 py-2 text-sm font-medium transition-all cursor-pointer",
               billing === "monthly"
-                ? "bg-white text-[#172554] shadow-xs"
+                ? "bg-white text-[#1A1A1A] shadow-xs"
                 : darkHeader
                 ? "text-white/80 hover:text-white"
-                : "text-slate-600 hover:text-slate-900"
+                : "text-[#71717A] hover:text-[#1A1A1A]"
             )}
           >
             Monthly Billing
@@ -125,10 +125,10 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
             className={cn(
               "rounded-full px-5 py-2 text-sm font-medium transition-all cursor-pointer",
               billing === "yearly"
-                ? "bg-white text-[#172554] shadow-xs"
+                ? "bg-white text-[#1A1A1A] shadow-xs"
                 : darkHeader
                 ? "text-white/80 hover:text-white"
-                : "text-slate-600 hover:text-slate-900"
+                : "text-[#71717A] hover:text-[#1A1A1A]"
             )}
           >
             Annual Billing
@@ -136,7 +136,7 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3 max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3 max-w-6xl mx-auto items-stretch">
         {plans.map((plan) => {
           const price =
             billing === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
@@ -144,53 +144,58 @@ export function PricingSection({ darkHeader = false }: { darkHeader?: boolean })
             <div
               key={plan.id}
               className={cn(
-                "relative flex flex-col justify-between rounded-2xl bg-white p-7 border transition-shadow",
+                "relative h-full flex flex-col rounded-2xl bg-white p-7 border transition-shadow",
                 plan.popular
-                  ? "border-[#2563EB] shadow-lg ring-1 ring-[#2563EB]/20"
-                  : "border-slate-200 shadow-xs hover:shadow-md"
+                  ? "border-[#FF4B26] shadow-lg ring-1 ring-[#FF4B26]/20"
+                  : "border-[#E5E7EB] shadow-xs hover:shadow-md"
               )}
             >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <h3 className="text-lg font-semibold text-slate-900">
-                    {plan.name}
-                  </h3>
-                  {plan.popular && (
-                    <Badge variant="default" className="font-semibold">
-                      Popular
-                    </Badge>
-                  )}
+              <div className="min-h-[144px] flex flex-col justify-between mb-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4 min-h-[28px]">
+                    <h3 className="text-lg font-semibold text-[#1A1A1A]">
+                      {plan.name}
+                    </h3>
+                    {plan.popular && (
+                      <Badge variant="default" className="font-semibold shrink-0">
+                        Popular
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline gap-1.5 mb-3">
+                    <span className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
+                      NPR {price.toLocaleString()}
+                    </span>
+                    <span className="text-sm text-[#71717A]">
+                      /{billing === "monthly" ? "Month" : "Year"}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-baseline gap-1.5 mb-3">
-                  <span className="text-3xl font-bold tracking-tight text-[#172554]">
-                    NPR {price.toLocaleString()}
-                  </span>
-                  <span className="text-sm text-slate-500">
-                    /{billing === "monthly" ? "Month" : "Year"}
-                  </span>
-                </div>
-
-                <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+                <p className="text-sm text-[#71717A] leading-relaxed">
                   {plan.description}
                 </p>
-
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-sm text-slate-700"
-                    >
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB]">
-                        <Check className="h-3 w-3" />
-                      </span>
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
 
-              <Link href={`/register?plan=${plan.id}&cycle=${billing}`}>
+              <ul className="space-y-3 mb-8">
+                {plan.features.map((feat) => (
+                  <li
+                    key={feat}
+                    className="flex items-start gap-2.5 text-sm text-[#1A1A1A]"
+                  >
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#FF4B26]">
+                      <Check className="h-3 w-3" />
+                    </span>
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={`/register?plan=${plan.id}&cycle=${billing}`}
+                className="mt-auto"
+              >
                 <Button
                   variant={plan.popular ? "default" : "outline"}
                   className="w-full rounded-full"

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Search, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Plus, Search, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 interface Product {
   _id: string;
@@ -37,10 +39,21 @@ interface CategoryOption {
   name: string;
 }
 
+interface ProductLimitInfo {
+  allowed: boolean;
+  currentCount: number;
+  maxProducts: number;
+  planCode?: string | null;
+  planName?: string | null;
+  message?: string | null;
+}
+
 const unitOptions = ["", "pcs", "kg", "g", "liter", "ml", "box", "pack"];
 
 export default function ProductsPage() {
+  const { t } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
+  const [limitInfo, setLimitInfo] = useState<ProductLimitInfo | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -79,6 +92,9 @@ export default function ProductsPage() {
     });
     const data = await res.json();
     setProducts(data.products || []);
+    if (data.limitInfo) {
+      setLimitInfo(data.limitInfo);
+    }
   };
 
   useEffect(() => {
@@ -160,28 +176,58 @@ export default function ProductsPage() {
     loadProducts();
   };
 
+  const isAtProductLimit = limitInfo !== null && !limitInfo.allowed;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">Products</h1>
-          <p className="text-sm text-slate-500">
-            Manage your store catalog, tax rates, units, pricing, and stock
-            levels
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("products")}</h1>
+            {limitInfo && limitInfo.maxProducts !== -1 && (
+              <Badge variant={isAtProductLimit ? "danger" : "secondary"}>
+                {limitInfo.currentCount} / {limitInfo.maxProducts}
+              </Badge>
+            )}
+          </div>
+          <p className="text-sm text-[#71717A]">
+            {t("productsSub")}
           </p>
         </div>
-        <Button onClick={openAdd} className="gap-2">
-          <Plus className="h-4 w-4" />
-          Add Product
-        </Button>
+        {!isAtProductLimit && (
+          <Button onClick={openAdd} className="gap-2">
+            <Plus className="h-4 w-4" />
+            {t("addProduct")}
+          </Button>
+        )}
       </div>
 
+      {isAtProductLimit && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-amber-900">
+                Product Limit Reached
+              </p>
+              <p className="text-xs text-amber-800 mt-0.5">
+                {limitInfo?.message ||
+                  `You have reached the maximum of ${limitInfo?.maxProducts} products for your current plan.`}
+              </p>
+            </div>
+          </div>
+          <Link href="/dashboard/subscription" className="shrink-0">
+            <Button size="sm">Upgrade Plan</Button>
+          </Link>
+        </div>
+      )}
+
       <div className="relative max-w-md w-full">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search products by name, SKU, or barcode..."
+          placeholder={t("searchProductsPlaceholder")}
           className="pl-10 bg-white"
         />
       </div>
@@ -204,13 +250,13 @@ export default function ProductsPage() {
             <TableBody>
               {products.map((p) => (
                 <TableRow key={p._id}>
-                  <TableCell className="font-medium text-slate-900">
+                  <TableCell className="font-medium text-[#1A1A1A]">
                     {p.name}
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">{p.sku}</TableCell>
+                  <TableCell className="text-xs text-[#71717A]">{p.sku}</TableCell>
                   <TableCell>{p.categoryName || "General"}</TableCell>
                   <TableCell>{formatNPR(p.purchasePrice)}</TableCell>
-                  <TableCell className="font-semibold text-[#172554]">
+                  <TableCell className="font-semibold text-[#1A1A1A]">
                     {formatNPR(p.sellingPrice)}
                     {p.unit ? ` / ${p.unit}` : ""}
                   </TableCell>
@@ -228,7 +274,7 @@ export default function ProductsPage() {
                   <TableCell className="text-right space-x-1">
                     <button
                       onClick={() => openEdit(p)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#71717A] hover:bg-gray-100 cursor-pointer"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -245,7 +291,7 @@ export default function ProductsPage() {
                 <TableRow>
                   <TableCell
                     colSpan={8}
-                    className="text-center py-10 text-slate-400"
+                    className="text-center py-10 text-gray-400"
                   >
                     No products found. Click &quot;Add Product&quot; to create
                     one.
@@ -271,7 +317,7 @@ export default function ProductsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Product Name
               </label>
               <Input
@@ -281,7 +327,7 @@ export default function ProductsPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">SKU</label>
+              <label className="text-xs font-medium text-gray-700">SKU</label>
               <Input
                 required
                 value={form.sku}
@@ -291,7 +337,7 @@ export default function ProductsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Barcode
               </label>
               <Input
@@ -300,7 +346,7 @@ export default function ProductsPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Category
               </label>
               <select
@@ -316,7 +362,7 @@ export default function ProductsPage() {
                     categoryName: selectedName,
                   });
                 }}
-                className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B26]"
               >
                 <option value="">Select Category</option>
                 {categories.map((cat) => (
@@ -339,7 +385,7 @@ export default function ProductsPage() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Purchase Price (NPR)
               </label>
               <Input
@@ -353,7 +399,7 @@ export default function ProductsPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Selling Price (NPR)
               </label>
               <Input
@@ -367,7 +413,7 @@ export default function ProductsPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Tax Percentage (%)
               </label>
               <Input
@@ -383,13 +429,13 @@ export default function ProductsPage() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Unit (Optional)
               </label>
               <select
                 value={form.unit}
                 onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
               >
                 <option value="">None</option>
                 {unitOptions
@@ -402,7 +448,7 @@ export default function ProductsPage() {
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Quantity
               </label>
               <Input
@@ -416,7 +462,7 @@ export default function ProductsPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-700">
+              <label className="text-xs font-medium text-gray-700">
                 Minimum Stock
               </label>
               <Input

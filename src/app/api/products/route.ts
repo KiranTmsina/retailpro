@@ -64,8 +64,21 @@ export async function GET(req: NextRequest) {
     query.categoryName = category;
   }
 
-  const products = await Product.find(query).sort({ createdAt: -1 }).lean();
-  return NextResponse.json({ products });
+  const [products, limitCheck] = await Promise.all([
+    Product.find(query).sort({ createdAt: -1 }).lean(),
+    checkProductLimit(ctx.businessId),
+  ]);
+  return NextResponse.json({
+    products,
+    limitInfo: {
+      allowed: limitCheck.allowed,
+      currentCount: limitCheck.currentCount ?? products.length,
+      maxProducts: limitCheck.maxProducts ?? -1,
+      planCode: limitCheck.planCode ?? null,
+      planName: limitCheck.planName ?? null,
+      message: limitCheck.message ?? null,
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {

@@ -1,4 +1,51 @@
 import crypto from "crypto";
+import type { NextRequest } from "next/server";
+
+function isLocalOrPrivateHost(host: string): boolean {
+  const hostname = host.split(":")[0].toLowerCase();
+  if (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1" ||
+    hostname.endsWith(".local")
+  ) {
+    return true;
+  }
+  if (/^10\./.test(hostname) || /^192\.168\./.test(hostname)) {
+    return true;
+  }
+  const match172 = hostname.match(/^172\.(\d+)\./);
+  if (match172) {
+    const second = Number(match172[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  return false;
+}
+
+/**
+ * Resolves the live request origin dynamically across localhost, LAN/hotspot IPs,
+ * tunnels (ngrok/Cloudflare), and Vercel deployments without hardcoded env URLs.
+ */
+export function getAppBaseUrl(req: NextRequest): string {
+  const forwardedHost = req.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host =
+    forwardedHost || req.headers.get("host")?.split(",")[0]?.trim();
+
+  if (host && !host.startsWith("0.0.0.0")) {
+    const forwardedProto = req.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim();
+    const proto =
+      forwardedProto || (isLocalOrPrivateHost(host) ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+
+  return req.nextUrl.origin;
+}
 
 export function getEsewaConfig() {
   return {
@@ -26,6 +73,52 @@ export function generateEsewaSignature(
     .digest("base64");
 }
 
+/**
+ * Verifies the HMAC-SHA256 signature inside eSewa v2's callback `data` payload.
+ * Used alongside the status API so payments still succeed if a local/mobile
+ * network cannot reach eSewa's secondary status endpoint.
+ */
+export function verifyEsewaCallbackSignature(
+  payload: Record<string, unknown>
+): boolean {
+  const signature =
+    typeof payload.signature === "string" ? payload.signature.trim() : "";
+  const signedFieldNames =
+    typeof payload.signed_field_names === "string"
+      ? payload.signed_field_names.trim()
+      : "";
+
+  if (!signature || !signedFieldNames) {
+    return false;
+  }
+
+  const fields = signedFieldNames
+    .split(",")
+    .map((f) => f.trim())
+    .filter(Boolean);
+
+  if (fields.length === 0) {
+    return false;
+  }
+
+  const message = fields
+    .map((field) => `${field}=${payload[field] ?? ""}`)
+    .join(",");
+
+  const { secretKey } = getEsewaConfig();
+  const expected = crypto
+    .createHmac("sha256", secretKey)
+    .update(message)
+    .digest("base64");
+
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(sigBuf, expBuf);
+}
+
 export async function verifyEsewaTransaction(
   productCode: string,
   totalAmount: number,
@@ -38,7 +131,11 @@ export async function verifyEsewaTransaction(
     totalAmount.toString()
   )}&transaction_uuid=${encodeURIComponent(transactionUuid)}`;
 
-  const res = await fetch(url, { method: "GET", cache: "no-store" });
+  const res = await fetch(url, {
+    method: "GET",
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
   if (!res.ok) {
     throw new Error(`eSewa status check failed with ${res.status}`);
   }

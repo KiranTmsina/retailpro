@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useLanguage } from "@/components/language-provider";
 
 interface GroupedUser {
   _id: string;
@@ -39,6 +40,7 @@ interface GroupedBusiness {
 }
 
 export default function AdminUsersPage() {
+  const { t } = useLanguage();
   const [businesses, setBusinesses] = useState<GroupedBusiness[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedBusiness, setSelectedBusiness] =
@@ -231,12 +233,11 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#172554]">
-            Store Users &amp; Staff
+          <h1 className="text-2xl font-bold text-[#1A1A1A]">
+            {t("storeUsersStaff")}
           </h1>
-          <p className="text-sm text-slate-500">
-            Users grouped by registered retail store. Click View Staff to manage
-            roles, verification status, and accounts.
+          <p className="text-sm text-[#71717A]">
+            {t("storeUsersStaffSub")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -247,11 +248,11 @@ export default function AdminUsersPage() {
             className="gap-2 text-[#DC2626] border-red-200 hover:bg-red-50 hover:text-[#DC2626]"
           >
             <UserMinus className="h-4 w-4" />
-            Remove User
+            {t("removeUser")}
           </Button>
           <Button onClick={() => setAddOpen(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            Add User
+            {t("addUser")}
           </Button>
         </div>
       </div>
@@ -267,23 +268,23 @@ export default function AdminUsersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>STORE NAME</TableHead>
-                <TableHead>OWNER NAME</TableHead>
-                <TableHead>TOTAL STAFF</TableHead>
-                <TableHead>STATUS</TableHead>
-                <TableHead className="text-right">ACTION</TableHead>
+                <TableHead>{t("storeName")}</TableHead>
+                <TableHead>{t("ownerName")}</TableHead>
+                <TableHead>{t("totalStaff")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead className="text-right">{t("action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {businesses.map((b) => (
                 <TableRow key={b._id}>
-                  <TableCell className="font-semibold text-[#172554]">
+                  <TableCell className="font-semibold text-[#1A1A1A]">
                     {b.name}
                   </TableCell>
                   <TableCell>{b.ownerName}</TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                      <UsersIcon className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                      <UsersIcon className="h-3.5 w-3.5 text-[#FF4B26]" />
                       {b.totalUsers}
                     </span>
                   </TableCell>
@@ -300,7 +301,7 @@ export default function AdminUsersPage() {
                       className="gap-1.5"
                     >
                       <Eye className="h-3.5 w-3.5" />
-                      View Staff
+                      {t("viewStaff")}
                     </Button>
                     {b.totalUsers > 0 ? (
                       <Button
@@ -311,7 +312,7 @@ export default function AdminUsersPage() {
                         title="Remove users from this store"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Remove
+                        {t("remove")}
                       </Button>
                     ) : (
                       <Button
@@ -325,7 +326,7 @@ export default function AdminUsersPage() {
                         title="Delete empty store record"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Delete Store
+                        {t("deleteStore")}
                       </Button>
                     )}
                   </TableCell>
@@ -335,7 +336,7 @@ export default function AdminUsersPage() {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-10 text-slate-400"
+                    className="text-center py-10 text-gray-400"
                   >
                     No registered businesses found.
                   </TableCell>
@@ -366,7 +367,7 @@ export default function AdminUsersPage() {
                     <span className="inline-flex items-center rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-xs font-semibold text-purple-700">
                       Shop Owner
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-gray-400">
                       ({owners.length})
                     </span>
                   </div>
@@ -374,13 +375,13 @@ export default function AdminUsersPage() {
                     owners.map((u) => (
                       <div
                         key={u._id}
-                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5"
+                        className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-gray-50/70 px-4 py-2.5"
                       >
                         <div>
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-[#1A1A1A]">
                             {u.name}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-[#71717A]">
                             {u.email || u.username}
                           </p>
                         </div>
@@ -411,7 +412,7 @@ export default function AdminUsersPage() {
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-slate-400">No owner record.</p>
+                    <p className="text-xs text-gray-400">No owner record.</p>
                   )}
                 </div>
 
@@ -421,7 +422,7 @@ export default function AdminUsersPage() {
                     <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-[#16A34A]">
                       Cashiers
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-gray-400">
                       ({cashiers.length})
                     </span>
                   </div>
@@ -429,13 +430,13 @@ export default function AdminUsersPage() {
                     cashiers.map((u) => (
                       <div
                         key={u._id}
-                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5"
+                        className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5"
                       >
                         <div>
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-[#1A1A1A]">
                             {u.name}
                           </p>
-                          <p className="text-xs text-slate-500 font-mono">
+                          <p className="text-xs text-[#71717A] font-mono">
                             {u.username || u.email}
                           </p>
                         </div>
@@ -461,7 +462,7 @@ export default function AdminUsersPage() {
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-gray-400">
                       No cashiers assigned.
                     </p>
                   )}
@@ -493,7 +494,7 @@ export default function AdminUsersPage() {
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
+            <label className="text-xs font-medium text-gray-700 block mb-1">
               Store (Business)
             </label>
             <select
@@ -502,7 +503,7 @@ export default function AdminUsersPage() {
               onChange={(e) =>
                 setAddForm({ ...addForm, businessId: e.target.value })
               }
-              className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
             >
               {businesses.map((b) => (
                 <option key={b._id} value={b._id}>
@@ -512,7 +513,7 @@ export default function AdminUsersPage() {
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
+            <label className="text-xs font-medium text-gray-700 block mb-1">
               Role
             </label>
             <select
@@ -520,14 +521,14 @@ export default function AdminUsersPage() {
               onChange={(e) =>
                 setAddForm({ ...addForm, role: e.target.value })
               }
-              className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
             >
               <option value="CASHIER">CASHIER</option>
               <option value="SHOP_OWNER">SHOP_OWNER</option>
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
+            <label className="text-xs font-medium text-gray-700 block mb-1">
               Full Name
             </label>
             <Input
@@ -538,7 +539,7 @@ export default function AdminUsersPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
+            <label className="text-xs font-medium text-gray-700 block mb-1">
               Email{" "}
               {addForm.role === "SHOP_OWNER" ? "(Required)" : "(Optional)"}
             </label>
@@ -553,7 +554,7 @@ export default function AdminUsersPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-700 block mb-1">
+            <label className="text-xs font-medium text-gray-700 block mb-1">
               Password
             </label>
             <Input
@@ -591,7 +592,7 @@ export default function AdminUsersPage() {
                 </div>
               )}
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">
+                <label className="text-xs font-medium text-gray-700 block mb-1">
                   Store (Business)
                 </label>
                 <select
@@ -602,7 +603,7 @@ export default function AdminUsersPage() {
                     const nextBiz = businesses.find((b) => b._id === nextBizId);
                     setRemoveUserId(nextBiz?.users[0]?._id || "");
                   }}
-                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                  className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
                   {businesses
                     .filter((b) => b.users.length > 0)
@@ -614,14 +615,14 @@ export default function AdminUsersPage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">
+                <label className="text-xs font-medium text-gray-700 block mb-1">
                   Select User to Permanently Delete
                 </label>
                 <select
                   required
                   value={removeUserId}
                   onChange={(e) => setRemoveUserId(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                  className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm"
                 >
                   {bizUsers.map((u) => (
                     <option key={u._id} value={u._id}>
@@ -630,7 +631,7 @@ export default function AdminUsersPage() {
                   ))}
                 </select>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#71717A]">
                 Removing a Shop Owner permanently deletes their account and
                 marks the store status as <strong className="text-[#DC2626]">CANCELLED</strong>.
               </p>
@@ -668,9 +669,9 @@ export default function AdminUsersPage() {
       >
         {deleteUserTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#71717A]">
               Permanently delete user{" "}
-              <strong className="text-slate-900">{deleteUserTarget.name}</strong>{" "}
+              <strong className="text-[#1A1A1A]">{deleteUserTarget.name}</strong>{" "}
               (<span className="font-mono text-xs">{deleteUserTarget.role}</span>
               )? This action cannot be undone.
             </p>
@@ -713,9 +714,9 @@ export default function AdminUsersPage() {
       >
         {deleteStoreTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#71717A]">
               Are you sure you want to permanently remove the empty store record{" "}
-              <strong className="text-slate-900">{deleteStoreTarget.name}</strong>?
+              <strong className="text-[#1A1A1A]">{deleteStoreTarget.name}</strong>?
               This cannot be undone.
             </p>
             {actionErr && (

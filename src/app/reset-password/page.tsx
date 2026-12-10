@@ -45,19 +45,19 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+    <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-8 shadow-lg">
         <Link href="/" className="inline-flex items-center gap-2 mb-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172554] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF4B26] text-white">
             <Store className="h-5 w-5" />
           </div>
-          <span className="text-xl font-bold text-[#172554]">
-            Retail<span className="text-[#2563EB]">Pro</span>
+          <span className="text-xl font-bold text-[#1A1A1A]">
+            Retail<span className="text-[#FF4B26]">Pro</span>
           </span>
         </Link>
 
-        <h1 className="text-2xl font-bold text-slate-900">Reset Password</h1>
-        <p className="text-sm text-slate-500 mt-1 mb-6">
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">Reset Password</h1>
+        <p className="text-sm text-[#71717A] mt-1 mb-6">
           Enter your new password below.
         </p>
 
@@ -69,7 +69,7 @@ function ResetPasswordForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
               New Password
             </label>
             <Input
@@ -81,7 +81,7 @@ function ResetPasswordForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
               Confirm Password
             </label>
             <Input
@@ -104,7 +104,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F7F7F8]" />}>
       <ResetPasswordForm />
     </Suspense>
   );

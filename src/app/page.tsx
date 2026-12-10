@@ -100,23 +100,23 @@ const faqs = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F7F8]">
       <PublicNavbar />
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-white border-b border-slate-200/80">
+        <section className="relative overflow-hidden bg-white border-b border-[#E5E7EB]">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-6">
                 <Badge variant="default" className="px-3 py-1 text-xs">
                   Built for Modern Retail Businesses
                 </Badge>
-                <h1 className="text-4xl font-bold tracking-tight text-[#172554] sm:text-5xl lg:text-[3.25rem] leading-[1.12]">
+                <h1 className="text-4xl font-bold tracking-tight text-[#1A1A1A] sm:text-5xl lg:text-[3.25rem] leading-[1.12]">
                   Manage Your Retail Store{" "}
-                  <span className="text-[#2563EB]">Smarter &amp; Faster.</span>
+                  <span className="text-[#FF4B26]">Smarter &amp; Faster.</span>
                 </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                <p className="text-base sm:text-lg text-[#71717A] leading-relaxed max-w-xl">
                   RetailPro is an all-in-one multi-tenant Retail Management
                   System with POS billing, real-time inventory, expense
                   tracking, and eSewa subscription management.
@@ -133,7 +133,7 @@ export default function HomePage() {
                     </Button>
                   </Link>
                 </div>
-                <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-slate-500">
+                <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-[#71717A]">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
                     eSewa ePay Integrated
@@ -151,13 +151,13 @@ export default function HomePage() {
 
               {/* Product Dashboard Preview */}
               <div className="lg:col-span-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xl">
+                  <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
                     <div className="flex items-center gap-2">
                       <div className="h-3 w-3 rounded-full bg-red-400" />
                       <div className="h-3 w-3 rounded-full bg-amber-400" />
                       <div className="h-3 w-3 rounded-full bg-emerald-400" />
-                      <span className="ml-2 text-xs font-medium text-slate-400">
+                      <span className="ml-2 text-xs font-medium text-gray-400">
                         RetailPro — Shop Owner Dashboard
                       </span>
                     </div>
@@ -173,12 +173,12 @@ export default function HomePage() {
                     ].map((stat) => (
                       <div
                         key={stat.label}
-                        className="rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+                        className="rounded-xl border border-gray-100 bg-gray-50/70 p-3"
                       >
-                        <p className="text-[11px] font-medium text-slate-500">
+                        <p className="text-[11px] font-medium text-[#71717A]">
                           {stat.label}
                         </p>
-                        <p className="mt-1 text-sm font-bold text-[#172554]">
+                        <p className="mt-1 text-sm font-bold text-[#1A1A1A]">
                           {stat.val}
                         </p>
                         <p className="mt-0.5 text-[11px] font-medium text-[#16A34A]">
@@ -189,34 +189,34 @@ export default function HomePage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="sm:col-span-2 rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                    <div className="sm:col-span-2 rounded-xl border border-gray-100 bg-gray-50/50 p-3">
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-semibold text-slate-700">
+                        <span className="text-xs font-semibold text-gray-700">
                           Revenue Overview
                         </span>
-                        <span className="text-[11px] text-slate-400">This Week</span>
+                        <span className="text-[11px] text-gray-400">This Week</span>
                       </div>
                       <div className="flex items-end gap-2 h-24 pt-2">
                         {[45, 68, 52, 85, 74, 95, 80].map((h, i) => (
                           <div
                             key={i}
-                            className="flex-1 rounded-t-md bg-[#2563EB]/85"
+                            className="flex-1 rounded-t-md bg-[#FF4B26]/85"
                             style={{ height: `${h}%` }}
                           />
                         ))}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 space-y-2">
-                      <span className="text-xs font-semibold text-slate-700 block">
+                    <div className="rounded-xl border border-gray-100 bg-gray-50/50 p-3 space-y-2">
+                      <span className="text-xs font-semibold text-gray-700 block">
                         Low Stock Alerts
                       </span>
                       {["Wireless Mouse", "USB-C Cable", "Notebook A4"].map(
                         (item) => (
                           <div
                             key={item}
-                            className="flex items-center justify-between text-[11px] bg-white rounded-lg px-2.5 py-1.5 border border-slate-100"
+                            className="flex items-center justify-between text-[11px] bg-white rounded-lg px-2.5 py-1.5 border border-gray-100"
                           >
-                            <span className="text-slate-700 truncate">{item}</span>
+                            <span className="text-gray-700 truncate">{item}</span>
                             <span className="text-[#DC2626] font-medium">Low</span>
                           </div>
                         )
@@ -236,10 +236,10 @@ export default function HomePage() {
               <Badge variant="default" className="mb-3">
                 Core Capabilities
               </Badge>
-              <h2 className="text-3xl font-bold tracking-tight text-[#172554]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
                 Everything you need to run your retail business
               </h2>
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-[#71717A]">
                 From point-of-sale billing to multi-store inventory and financial
                 reporting, RetailPro keeps every operation organized.
               </p>
@@ -251,15 +251,15 @@ export default function HomePage() {
                 return (
                   <div
                     key={f.title}
-                    className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition-shadow"
+                    className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xs hover:shadow-md transition-shadow"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB] mb-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-[#FF4B26] mb-4">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900 mb-2">
+                    <h3 className="text-base font-semibold text-[#1A1A1A] mb-2">
                       {f.title}
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-sm text-[#71717A] leading-relaxed">
                       {f.description}
                     </p>
                   </div>
@@ -270,13 +270,13 @@ export default function HomePage() {
         </section>
 
         {/* How RetailPro Works */}
-        <section className="py-16 bg-white border-y border-slate-200/80">
+        <section className="py-16 bg-white border-y border-[#E5E7EB]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tight text-[#172554]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
                 How RetailPro Works
               </h2>
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-[#71717A]">
                 Get your store online and start billing in three simple steps.
               </p>
             </div>
@@ -285,15 +285,15 @@ export default function HomePage() {
               {steps.map((s) => (
                 <div
                   key={s.step}
-                  className="relative rounded-xl border border-slate-200 bg-[#F8FAFC] p-6"
+                  className="relative rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-6"
                 >
-                  <span className="text-3xl font-bold text-[#2563EB]/25">
+                  <span className="text-3xl font-bold text-[#FF4B26]/25">
                     {s.step}
                   </span>
-                  <h3 className="mt-2 text-lg font-semibold text-[#172554]">
+                  <h3 className="mt-2 text-lg font-semibold text-[#1A1A1A]">
                     {s.title}
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  <p className="mt-2 text-sm text-[#71717A] leading-relaxed">
                     {s.description}
                   </p>
                 </div>
@@ -306,10 +306,10 @@ export default function HomePage() {
         <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="text-3xl font-bold tracking-tight text-[#172554]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
                 Simple, transparent pricing
               </h2>
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-[#71717A]">
                 Choose the plan that fits your business. Upgrade or downgrade
                 anytime with eSewa.
               </p>
@@ -319,15 +319,15 @@ export default function HomePage() {
         </section>
 
         {/* Benefits for Retail Businesses */}
-        <section className="py-16 bg-white border-y border-slate-200/80">
+        <section className="py-16 bg-white border-y border-[#E5E7EB]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
               <div className="space-y-4">
                 <Badge variant="default">Why RetailPro</Badge>
-                <h2 className="text-3xl font-bold tracking-tight text-[#172554]">
+                <h2 className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
                   Built for accuracy, speed, and peace of mind
                 </h2>
-                <p className="text-slate-600 leading-relaxed">
+                <p className="text-[#71717A] leading-relaxed">
                   Replace manual registers and disconnected spreadsheets with a
                   secure cloud platform that tracks every rupee and every item.
                 </p>
@@ -340,7 +340,7 @@ export default function HomePage() {
                   ].map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2.5 text-sm text-slate-700"
+                      className="flex items-center gap-2.5 text-sm text-gray-700"
                     >
                       <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0" />
                       <span>{item}</span>
@@ -375,13 +375,13 @@ export default function HomePage() {
                   return (
                     <div
                       key={b.title}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5"
+                      className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-5"
                     >
-                      <Icon className="h-6 w-6 text-[#2563EB] mb-3" />
-                      <h3 className="font-semibold text-slate-900 text-sm">
+                      <Icon className="h-6 w-6 text-[#FF4B26] mb-3" />
+                      <h3 className="font-semibold text-[#1A1A1A] text-sm">
                         {b.title}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-1">{b.desc}</p>
+                      <p className="text-xs text-[#71717A] mt-1">{b.desc}</p>
                     </div>
                   );
                 })}
@@ -394,7 +394,7 @@ export default function HomePage() {
         <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tight text-[#172554]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#1A1A1A]">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -402,10 +402,10 @@ export default function HomePage() {
               {faqs.map((faq) => (
                 <div
                   key={faq.q}
-                  className="rounded-xl border border-slate-200 bg-white p-6"
+                  className="rounded-xl border border-[#E5E7EB] bg-white p-6"
                 >
-                  <h3 className="font-semibold text-slate-900">{faq.q}</h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  <h3 className="font-semibold text-[#1A1A1A]">{faq.q}</h3>
+                  <p className="mt-2 text-sm text-[#71717A] leading-relaxed">
                     {faq.a}
                   </p>
                 </div>

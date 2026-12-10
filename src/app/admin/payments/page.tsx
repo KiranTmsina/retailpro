@@ -14,8 +14,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatNPR, formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function AdminPaymentsPage() {
+  const { t, td, lang } = useTranslation();
   const [payments, setPayments] = useState<any[]>([]);
   const [selected, setSelected] = useState<any | null>(null);
   const [refunding, setRefunding] = useState(false);
@@ -31,7 +33,7 @@ export default function AdminPaymentsPage() {
   }, []);
 
   const handleRefund = async (paymentId: string) => {
-    if (!confirm("Are you sure you want to issue a refund for this transaction?"))
+    if (!confirm(t("confirmRefund")))
       return;
     setRefunding(true);
     try {
@@ -57,10 +59,10 @@ export default function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">eSewa Payments</h1>
-        <p className="text-sm text-slate-500">
-          Click any transaction row to inspect details or issue a refund
-        </p>
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("esewaPayments")}
+        </h1>
+        <p className="text-sm text-[#71717A]">{t("esewaPaymentsSub")}</p>
       </div>
 
       <Card>
@@ -68,11 +70,11 @@ export default function AdminPaymentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Transaction UUID</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>{t("transactionUuid")}</TableHead>
+                <TableHead>{t("plan")}</TableHead>
+                <TableHead>{t("amount")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -80,20 +82,22 @@ export default function AdminPaymentsPage() {
                 <TableRow
                   key={p._id}
                   onClick={() => setSelected(p)}
-                  className="cursor-pointer hover:bg-blue-50/40"
+                  className="cursor-pointer hover:bg-orange-50/40"
                 >
                   <TableCell className="font-mono text-xs">
                     {p.transactionUuid}
                   </TableCell>
-                  <TableCell>{p.planCode}</TableCell>
+                  <TableCell>{td(p.planCode)}</TableCell>
                   <TableCell className="font-semibold">
                     {formatNPR(p.amount)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={getBadgeVariant(p.status)}>{p.status}</Badge>
+                    <Badge variant={getBadgeVariant(p.status)}>
+                      {td(p.status)}
+                    </Badge>
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
-                    {formatDateTime(p.createdAt)}
+                  <TableCell className="text-xs text-[#71717A]">
+                    {formatDateTime(p.createdAt, lang)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -101,9 +105,9 @@ export default function AdminPaymentsPage() {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-8 text-slate-400"
+                    className="text-center py-8 text-gray-400"
                   >
-                    No payment transactions yet.
+                    {t("noPaymentTransactions")}
                   </TableCell>
                 </TableRow>
               )}
@@ -115,52 +119,52 @@ export default function AdminPaymentsPage() {
       <Modal
         open={!!selected}
         onClose={() => setSelected(null)}
-        title="Transaction Details"
+        title={t("transactionDetails")}
       >
         {selected && (
           <div className="space-y-4 text-sm">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F8] p-4 space-y-2.5">
               <div className="flex justify-between">
-                <span className="text-slate-500">Transaction UUID</span>
-                <span className="font-mono text-xs font-medium text-slate-900">
+                <span className="text-[#71717A]">{t("transactionUuid")}</span>
+                <span className="font-mono text-xs font-medium text-[#1A1A1A]">
                   {selected.transactionUuid}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">eSewa Ref ID</span>
-                <span className="font-mono text-xs text-slate-900">
+                <span className="text-[#71717A]">{t("esewaRefId")}</span>
+                <span className="font-mono text-xs text-[#1A1A1A]">
                   {selected.esewaRefId || "N/A"}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan &amp; Cycle</span>
-                <span className="font-medium text-slate-900">
-                  {selected.planCode} ({selected.billingCycle})
+                <span className="text-[#71717A]">{t("planAndCycle")}</span>
+                <span className="font-medium text-[#1A1A1A]">
+                  {td(selected.planCode)} ({td(selected.billingCycle)})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Amount</span>
-                <span className="font-bold text-[#172554]">
+                <span className="text-[#71717A]">{t("amount")}</span>
+                <span className="font-bold text-[#1A1A1A]">
                   {formatNPR(selected.amount)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Status</span>
+                <span className="text-[#71717A]">{t("status")}</span>
                 <Badge variant={getBadgeVariant(selected.status)}>
-                  {selected.status}
+                  {td(selected.status)}
                 </Badge>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Timestamp</span>
-                <span className="text-xs text-slate-600">
-                  {formatDateTime(selected.createdAt)}
+                <span className="text-[#71717A]">{t("timestamp")}</span>
+                <span className="text-xs text-[#71717A]">
+                  {formatDateTime(selected.createdAt, lang)}
                 </span>
               </div>
             </div>
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setSelected(null)}>
-                Close
+                {t("close")}
               </Button>
               {selected.status !== "REFUNDED" && (
                 <Button
@@ -168,7 +172,7 @@ export default function AdminPaymentsPage() {
                   disabled={refunding}
                   onClick={() => handleRefund(selected._id)}
                 >
-                  {refunding ? "Refunding..." : "Issue Refund"}
+                  {refunding ? t("refunding") : t("issueRefund")}
                 </Button>
               )}
             </div>

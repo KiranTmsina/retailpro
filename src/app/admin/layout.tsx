@@ -10,20 +10,27 @@ import {
   Layers,
   LogOut,
   Receipt,
-  ShieldCheck,
+  Store,
   Users,
   BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-provider";
+import { LanguageToggle, useLanguage } from "@/components/language-provider";
+import { TranslationKey } from "@/lib/i18n";
 
-const adminNav = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/businesses", label: "Businesses", icon: Building2 },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/plans", label: "Plans", icon: Layers },
-  { href: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
-  { href: "/admin/payments", label: "eSewa Payments", icon: Receipt },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+const adminNav: Array<{
+  href: string;
+  labelKey: TranslationKey;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { href: "/admin", labelKey: "overview", icon: LayoutDashboard },
+  { href: "/admin/businesses", labelKey: "businesses", icon: Building2 },
+  { href: "/admin/users", labelKey: "users", icon: Users },
+  { href: "/admin/plans", labelKey: "plans", icon: Layers },
+  { href: "/admin/subscriptions", labelKey: "subscriptions", icon: CreditCard },
+  { href: "/admin/payments", labelKey: "esewaPayments", icon: Receipt },
+  { href: "/admin/reports", labelKey: "reports", icon: BarChart3 },
 ];
 
 export default function AdminLayout({
@@ -33,6 +40,7 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useLanguage();
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -56,14 +64,14 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
-      <aside className="hidden md:flex w-64 flex-col border-r border-slate-200 bg-white">
-        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-slate-100">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172554] text-white">
-            <ShieldCheck className="h-5 w-5" />
+    <div className="min-h-screen bg-[#F7F7F8] flex">
+      <aside className="hidden md:flex w-64 flex-col border-r border-[#E5E7EB] bg-white">
+        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-gray-100">
+          <div className="bg-[#FF4B26] rounded-lg p-1.5 flex items-center justify-center">
+            <Store className="text-white w-5 h-5" />
           </div>
-          <span className="text-lg font-bold text-[#172554]">
-            Retail<span className="text-[#2563EB]">Admin</span>
+          <span className="text-lg font-bold text-gray-900 dark:text-white">
+            Retail<span className="text-[#FF4B26]">Pro</span>
           </span>
         </div>
 
@@ -78,33 +86,37 @@ export default function AdminLayout({
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-[#172554] text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-[#FF4B26] text-white shadow-xs"
+                    : "text-[#71717A] hover:bg-gray-100 hover:text-[#1A1A1A]"
                 )}
               >
                 <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-gray-100 p-3">
           <button
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#DC2626] hover:bg-red-50 cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
-            <span>Logout</span>
+            <span>{t("logout")}</span>
           </button>
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-slate-200 bg-white px-6 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#172554]">
-            Super Admin Control Panel
+        <header className="h-16 border-b border-[#E5E7EB] bg-white px-6 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#1A1A1A]">
+            {t("superAdminControlPanel")}
           </h2>
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="flex-1 p-6 lg:p-8">{children}</main>
       </div>

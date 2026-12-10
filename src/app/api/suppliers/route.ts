@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireShopAuth } from "@/lib/tenant";
+import { requirePlanFeature, requireShopAuth } from "@/lib/tenant";
 import { connectDB } from "@/lib/db";
 import { Supplier } from "@/models/Supplier";
 
 export async function GET() {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "SUPPLIERS",
+    "Supplier management"
+  );
+  if (!gate.allowed) return gate.error;
 
   await connectDB();
   const suppliers = await Supplier.find({ businessId: ctx.businessId })
@@ -17,6 +24,13 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "SUPPLIERS",
+    "Supplier management"
+  );
+  if (!gate.allowed) return gate.error;
 
   const body = await req.json();
   if (!body.name || !body.company || !body.phone) {
@@ -42,6 +56,13 @@ export async function PUT(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
 
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "SUPPLIERS",
+    "Supplier management"
+  );
+  if (!gate.allowed) return gate.error;
+
   const body = await req.json();
   await connectDB();
   const supplier = await Supplier.findOneAndUpdate(
@@ -61,6 +82,13 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const { ctx, error } = await requireShopAuth();
   if (error) return error;
+
+  const gate = await requirePlanFeature(
+    ctx.businessId,
+    "SUPPLIERS",
+    "Supplier management"
+  );
+  if (!gate.allowed) return gate.error;
 
   const id = req.nextUrl.searchParams.get("id");
   await connectDB();

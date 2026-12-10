@@ -15,8 +15,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 export default function SupportPage() {
+  const { t, td, lang } = useTranslation();
   const [reports, setReports] = useState<any[]>([]);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -51,7 +53,7 @@ export default function SupportPage() {
       if (!res.ok) {
         setError(data.error || "Failed to send report");
       } else {
-        setSuccess("Your report/feedback has been sent to the Super Admin.");
+        setSuccess(t("support.successMessage"));
         setSubject("");
         setMessage("");
         await loadReports();
@@ -64,18 +66,18 @@ export default function SupportPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#172554]">
-          Support &amp; Feedback
+        <h1 className="text-2xl font-bold text-[#1A1A1A]">
+          {t("support.title")}
         </h1>
-        <p className="text-sm text-slate-500">
-          Report an issue or send feedback directly to the RetailPro Super Admin
-        </p>
+        <p className="text-sm text-[#71717A]">{t("support.subtitle")}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle className="text-base">Send Report / Feedback</CardTitle>
+            <CardTitle className="text-base">
+              {t("support.sendReportFeedback")}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -90,32 +92,32 @@ export default function SupportPage() {
                 </div>
               )}
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">
-                  Subject
+                <label className="text-xs font-medium text-gray-700 block mb-1">
+                  {t("support.subject")}
                 </label>
                 <Input
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Payment issue, Feature request, Bug report"
+                  placeholder={t("support.subjectPlaceholder")}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">
-                  Message
+                <label className="text-xs font-medium text-gray-700 block mb-1">
+                  {t("support.message")}
                 </label>
                 <textarea
                   required
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe your issue or feedback in detail..."
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  placeholder={t("support.messagePlaceholder")}
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B26]"
                 />
               </div>
               <Button type="submit" disabled={sending} className="w-full gap-2">
                 <Send className="h-4 w-4" />
-                {sending ? "Sending..." : "Submit to Super Admin"}
+                {sending ? t("support.sending") : t("support.submitButton")}
               </Button>
             </form>
           </CardContent>
@@ -123,25 +125,27 @@ export default function SupportPage() {
 
         <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle className="text-base">Your Submitted Reports</CardTitle>
+            <CardTitle className="text-base">
+              {t("support.submittedReports")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Subject</TableHead>
-                  <TableHead>Message</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>{t("support.colSubject")}</TableHead>
+                  <TableHead>{t("support.colMessage")}</TableHead>
+                  <TableHead>{t("support.colStatus")}</TableHead>
+                  <TableHead>{t("support.colDate")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {reports.map((r) => (
                   <TableRow key={r._id}>
-                    <TableCell className="font-medium text-slate-900">
+                    <TableCell className="font-medium text-[#1A1A1A]">
                       {r.subject}
                     </TableCell>
-                    <TableCell className="max-w-xs truncate text-slate-600">
+                    <TableCell className="max-w-xs truncate text-[#71717A]">
                       {r.message}
                     </TableCell>
                     <TableCell>
@@ -150,11 +154,11 @@ export default function SupportPage() {
                           r.status === "RESOLVED" ? "success" : "warning"
                         }
                       >
-                        {r.status}
+                        {td(r.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">
-                      {formatDateTime(r.createdAt)}
+                    <TableCell className="text-xs text-[#71717A]">
+                      {formatDateTime(r.createdAt, lang)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -162,9 +166,9 @@ export default function SupportPage() {
                   <TableRow>
                     <TableCell
                       colSpan={4}
-                      className="text-center py-8 text-slate-400"
+                      className="text-center py-8 text-gray-400"
                     >
-                      No reports or feedback submitted yet.
+                      {t("support.empty")}
                     </TableCell>
                   </TableRow>
                 )}
